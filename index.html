@@ -243,6 +243,18 @@ const FOTO={
 };
 </script>
 <script>
+// ===== GOOGLE ANALYTICS 4 =====
+// Non inviamo mai nome, note, intolleranze o altri dati del cliente.
+// Segnali Google e personalizzazione annunci disattivati: GA4 usato solo per statistiche.
+const GA_ID="G-5R994JNE5Q";
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());
+gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+(function(){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s)})();
+function traccia(nome,param){gtag('event',nome,param||{})}
+</script>
+<script>
 // ===== CONFIGURAZIONE (modifica qui) =====
 const TELEFONO = "393382863573";
 const EMAIL = "gustolabcatering@gmail.com";
@@ -358,6 +370,7 @@ function menuTot(){
 function scegli(id){
   const m=tutti.find(x=>x.id===id);
   sel=(sel&&sel.id===id)?null:m;
+  if(sel)traccia('scelta_menu',{menu:sel.nome,gruppo:sel.g,prezzo:sel.prezzo});
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',!!sel&&c.dataset.id===sel.id));
   calc();
 }
@@ -376,7 +389,7 @@ function setMode(m){
   el('titListino').textContent=m==='custom'?'Scegli dal listino':'Aggiungi altro dal listino';
   el('notaListino').textContent=m==='custom'?'Apri le categorie e scegli i prodotti, con le quantità che preferisci.':'Facoltativo: aggiungi altri prodotti al menu che hai scelto.';
 }
-document.querySelector('.modi').addEventListener('click',e=>{const b=e.target.closest('button.scelta');if(!b)return;setMode(b.dataset.m)});
+document.querySelector('.modi').addEventListener('click',e=>{const b=e.target.closest('button.scelta');if(!b)return;setMode(b.dataset.m);traccia('scelta_modalita',{modalita:b.dataset.m==='custom'?'Personalizza':'Menu in promozione'})});
 const pezzi=p=>p.ppk&&qty[p.pid]>0?Math.round(qty[p.pid]*p.ppk):0;
 const fmtQp=p=>fmtQ(p)+(pezzi(p)?' (≈ '+pezzi(p)+' pz)':'');
 const fmtQ=p=>{const q=qty[p.pid];return p.u==='kg'?q.toLocaleString('it-IT')+' kg':q+(p.u==='pz'?' pz':' porz.')};
@@ -398,7 +411,9 @@ function calc(){
 menu.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const p=prodotti[+b.dataset.p];
+  const prima=qty[p.pid];
   qty[p.pid]=Math.max(0,Math.round((qty[p.pid]+p.step*(+b.dataset.d))*100)/100);calc();
+  if(prima===0&&qty[p.pid]>0)traccia('aggiunta_prodotto',{prodotto:p.n,categoria:p.cat});
 });
 el('evento').onchange=()=>el('boxAltro').style.display=el('evento').value==='altro'?'block':'none';
 el('modo').onchange=()=>el('boxCons').style.display=el('modo').value==='consegna'?'block':'none';
@@ -428,9 +443,10 @@ function costruisci(){
   return m;
 }
 function msgInvio(t){const n=el('msgInvio');n.textContent=t;n.style.display=t?'block':'none'}
-el('invia').onclick=()=>{const m=costruisci();if(!m)return;const u='https://wa.me/'+TELEFONO+'?text='+encodeURIComponent(m);if(!window.open(u,'_blank'))location.href=u};
+el('invia').onclick=()=>{const m=costruisci();if(!m)return;traccia('invio_whatsapp',{value:calc(),currency:'EUR'});const u='https://wa.me/'+TELEFONO+'?text='+encodeURIComponent(m);if(!window.open(u,'_blank'))location.href=u};
 el('inviaMail').onclick=()=>{
   const m=costruisci();if(!m)return;
+  traccia('invio_email',{value:calc(),currency:'EUR'});
   const url='mailto:'+EMAIL+'?subject='+encodeURIComponent('Richiesta preventivo'+(el('nome').value?' - '+el('nome').value:''))+'&body='+encodeURIComponent(m);
   if(url.length>1900){
     if(navigator.clipboard)navigator.clipboard.writeText(m).catch(()=>{});
@@ -441,6 +457,7 @@ el('inviaMail').onclick=()=>{
 let step=1;
 const DESCR={1:"Scegli un menu in promozione, aggiungi altri prodotti dal listino o componi il tuo menu da zero.",2:"Fornisci alcuni dettagli sul tuo evento per preparare tutto al meglio.",3:'Controlla il riepilogo e invialo a GustoLab Catering su WhatsApp o via email: ti rispondiamo noi per confermare.'};
 function vai(n,noscroll){
+  if(n>step&&n>1)traccia('passaggio_step',{step:n,nome_step:n===2?'I tuoi dati':'Riepilogo'});
   step=n;el('subtitolo').textContent=DESCR[n];
   [1,2,3].forEach(i=>{el('step'+i).style.display=i===n?'block':'none'});
   document.querySelectorAll('.passo').forEach(p=>{const i=+p.dataset.s;p.classList.toggle('on',i===n);p.classList.toggle('fatto',i<n)});
@@ -517,6 +534,7 @@ function azzera(){
     return;
   }
   b.classList.remove('conf');b.textContent='Azzera preventivo';
+  traccia('azzera_preventivo');
   prodotti.forEach(p=>{qty[p.pid]=0});
   if(sel)scegli(sel.id);
   campi.forEach(i=>{el(i).value=''});
