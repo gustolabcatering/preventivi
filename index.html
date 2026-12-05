@@ -30,7 +30,9 @@ textarea{min-height:64px}
 .qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--terra);background:#fff;color:var(--terra);font-size:1.3rem;line-height:1;cursor:pointer}
 .qty button:active{background:var(--terra);color:#fff}
 .qty span{min-width:62px;text-align:center;font-weight:600}
-.item.on .nome{color:var(--terra-d);font-weight:500}
+.item.on .nome{color:var(--terra-d)}
+.item.on{background:rgba(184,92,56,.09);border-radius:10px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px;border-bottom-color:transparent}
+.item.on .qty span{color:var(--terra-d)}
 .note{font-size:.85rem;color:var(--muted)}
 .err{color:#a3281c;font-size:.88rem;margin-top:4px;display:none}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--terra);color:#fff;padding:12px 16px;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
@@ -122,6 +124,7 @@ input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance
 .item.gm .nome{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--terra-d);line-height:1.1}
 .item.gm .nome small{font-family:'Jost',sans-serif;font-size:.85rem;font-weight:400;color:var(--muted);margin-top:2px}
 .item.gm{flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
+.item.gm.on{padding-left:10px;padding-right:10px}
 .gfoto{height:170px;border-radius:12px;background-color:var(--avorio-d);background-size:cover;background-position:center}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ing{color:var(--testo);font-size:.92rem;line-height:1.35}
@@ -134,7 +137,7 @@ input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance
 .tot{font-size:1.75rem;font-weight:600}
 .rr.tot b{font-size:1.45rem;font-weight:600}
 /* step 1: due scelte in evidenza, richiesta particolare come link discreto */
-.modi{padding:14px 12px;margin:0 0 20px}
+.modi{padding:14px 12px 24px;margin:0 0 20px}
 .modi .scelta{min-height:112px;padding:16px 14px;justify-content:center;border-color:var(--terra);box-shadow:0 3px 10px rgba(154,71,39,.18)}
 .modi .scelta b{font-size:1.45rem}
 .modi .scelta span{font-size:.9rem}
@@ -148,6 +151,24 @@ input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance
 .esigenza b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--terra-d);margin-bottom:4px}
 .esigenza p{margin:0;color:var(--muted);font-size:.95rem}
 .esigenza a{color:var(--terra-d);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cerca{margin:0 0 14px;position:relative}
+#sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:6px;list-style:none;background:#fff;border:2px solid var(--terra);border-radius:12px;box-shadow:0 10px 24px rgba(90,50,30,.18);max-height:300px;overflow:auto}
+#sugg li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 10px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
+#sugg li small{color:var(--muted);font-size:.8rem;white-space:nowrap}
+#sugg li.gr b{color:var(--terra-d)}
+#sugg li[aria-selected="true"],#sugg li:active{background:rgba(184,92,56,.12)}
+#sugg mark{background:none;color:var(--terra-d);font-weight:700}
+.cerca input::-webkit-search-cancel-button,.cerca input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+#cercaX{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--avorio-d);color:var(--terra-d);font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#cercaX[hidden]{display:none}
+.cerca input{padding-right:52px !important}
+.cerca input{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;color:inherit}
+.cerca input:focus{outline:none;border-color:var(--terra)}
+.subt{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.15rem;color:var(--terra-d);margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--linea)}
+.subt:first-child{margin-top:2px}
+.modi .scelta{position:relative}
+.modi .scelta.on::after{content:'';position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:17px solid var(--terra-d)}
+.cattit{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.45rem;color:var(--terra-d);margin:22px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--linea)}
 </style>
 </head>
 <body>
@@ -176,6 +197,8 @@ input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance
 
     <h2 id="titListino">Aggiungi altro dal listino</h2>
     <p class="note" id="notaListino">Facoltativo: aggiungi altri prodotti al menu che hai scelto.</p>
+    <div class="cerca"><input type="search" id="cerca" placeholder="Cerca nel listino (es. lasagna)" aria-label="Cerca nel listino" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list"><button type="button" id="cercaX" aria-label="Cancella la ricerca" hidden>✕</button><ul id="sugg" role="listbox" hidden></ul></div>
+    <p class="note" id="nessuno" style="display:none">Nessun prodotto trovato. Prova con un'altra parola.</p>
     <div id="menu"></div>
     <div class="err" id="errMenu">Scegli un menu o aggiungi almeno un prodotto per continuare.</div>
     <div class="esigenza">
@@ -266,20 +289,21 @@ const MOSTRA_PEZZI = false; // metti true per mostrare i pezzi per kg (stime in 
 // I pezzi per kg sono stime indicative: aggiornali con i pesi reali, oppure metti null per non mostrarli
 const LISTINO = {
  "Salato":[
-  ["Pizza bianca/rossa",12,"kg"],["Pizza rutica farcita (verdura ripassata, fontina e mortadella)",20,"kg"],["Rustici mix",16,"kg",null,null,50],["Pizzette rosse di sfoglia",14,"kg",null,null,35],["Pizzette miste di pasta di pizza",16,"kg",null,null,30],["Torta rustica farcita",18,"kg"],["Pizza bianca con mortadella",18,"kg"],
-  ["Tramezzini",1,"pz"],["Tramezzini mignon",0.8,"pz"],["Vol au vent mix",0.8,"pz"],["Spiedini salati",1.5,"pz"],["Crostini hummus e pomodorini confit",0.8,"pz"],["Cornetti salati",1,"pz"],["Plumcake salato (≈ 500 g)",10,"pz",1],
+  ["Pizza bianca/rossa",12,"kg"],["Pizza rutica farcita (verdura ripassata, fontina e mortadella)",20,"kg"],["Rustici mix",16,"kg",null,null,50],["Pizzette rosse di sfoglia",16,"kg",null,null,35],["Pizzette miste di pasta di pizza",16,"kg",null,null,30],["Torta rustica farcita",18,"kg"],["Pizza bianca con mortadella",18,"kg"],
+  ["Tramezzini",1,"pz"],["Tramezzini mignon",0.8,"pz"],["Vol au vent mix",1,"pz"],["Spiedini salati",1.5,"pz"],["Crostini hummus e pomodorini confit",0.8,"pz"],["Cornetti salati",1,"pz"],["Plumcake salato (≈ 500 g)",10,"pz",1],
   ["Mini panzerotti",0.8,"pz"],["Fiori di zucca (alici e mozzarella)",1.5,"pz"],["Olive ascolane",0.8,"pz"],["Nuggets di pollo",0.6,"pz"],["Mini burger vegetariani",1.2,"pz"],["Crocchette di patate",0.5,"pz"],["Mini supplì",0.8,"pz"],["Polpette provola e melanzane",0.8,"pz"]],
  "Dolce":[
-  ["Crostata classica",16,"kg"],["Plumcake/Ciambellone",12,"kg"],["Crostata di frutta",20,"kg"],["Crostata ricotta e cioccolato",20,"kg"],["Biscotti",18,"kg",null,null,40],["Brookies",18,"kg",null,null,20],["Rotolo gourmet",20,"kg"],["Millefoglie",18,"kg",null,null,25],["Torta",20,"kg",0.5,"Prezzo 20–22 €/kg secondo la torta: calcolato a 20 €"],["Cheesecake",20,"kg"],["Tiramisù",20,"kg"],
-  ["Muffin",1.2,"pz"],["Mini muffin",0.8,"pz"],["Spiedini di frutta",1.2,"pz"],["Ciambellini/Bombette fritte",0.8,"pz"],["Pangoccioli",1,"pz"],["Grissini golosi (cioccolato e praline)",0.5,"pz"],["Cupcake",1.8,"pz"],["Tartellette di frolla ripiene",1,"pz"],["Bicchierini panna cotta con coulisse di frutti di bosco",2.5,"pz"],["Bicchierini di tiramisù",2.5,"pz"]],
+  ["Torta",22,"kg"],["Cheesecake",20,"kg"],["Tiramisù",22,"kg"],["Rotolo gourmet",22,"kg"],["Millefoglie",22,"kg",null,null,25],
+  ["Crostata classica",16,"kg"],["Crostata di frutta",20,"kg"],["Crostata ricotta e cioccolato",20,"kg"],["Biscotti",18,"kg",null,null,40],["Brookies",18,"kg",null,null,20],["Plumcake/Ciambellone",12,"kg"],
+  ["Muffin",1.2,"pz"],["Mini muffin",0.8,"pz"],["Spiedini di frutta",1.8,"pz"],["Ciambellini/Bombette fritte",0.8,"pz"],["Pangoccioli",1,"pz"],["Grissini golosi (cioccolato e praline)",0.5,"pz"],["Cupcake",1.8,"pz"],["Tartellette di frolla ripiene",1,"pz"],["Bicchierini panna cotta con coulisse di frutti di bosco",2.5,"pz"],["Bicchierini di tiramisù",2.5,"pz"]],
  "Primi piatti":[
-  ["Cous cous o farro di verdure con pesto, noci e pomodorini secchi",15,"kg"],["Lasagna al ragù",18,"kg"],["Lasagna al sugo",16,"kg"],["Lasagna bianca vegetariana",16,"kg"],["Lasagna funghi e salsiccia",18,"kg"],["Cannelloni di carne",18,"kg"],["Cannelloni di ricotta e spinaci",18,"kg"],["Timballo di riso",13,"kg"],["Melanzane alla parmigiana",16,"kg"],["Crepes salate prosciutto cotto e formaggio",16,"kg"],["Crepes salate ricotta e spinaci",16,"kg"],["Pasta fredda al salmone e zucchine",16,"kg"],["Pasta fredda pomodorini, zucchine e scamorza",14,"kg"],["Pasta fredda pomodorini, olive e feta",14,"kg"],["Pasta fredda al pesto di limone",14,"kg"]],
+  ["Cous cous o farro di verdure con pesto, noci e pomodorini secchi",15,"kg"],["Lasagna al ragù",18,"kg"],["Lasagna al sugo",16,"kg"],["Lasagna bianca vegetariana",16,"kg"],["Lasagna funghi e salsiccia",18,"kg"],["Cannelloni di carne",18,"kg"],["Cannelloni di ricotta e spinaci",18,"kg"],["Timballo di riso",14,"kg"],["Melanzane alla parmigiana",16,"kg"],["Crepes salate prosciutto cotto e formaggio",16,"kg"],["Crepes salate ricotta e spinaci",16,"kg"],["Pasta fredda al salmone e zucchine",16,"kg"],["Pasta fredda pomodorini, zucchine e scamorza",14,"kg"],["Pasta fredda pomodorini, olive e feta",14,"kg"],["Pasta fredda al pesto di limone",14,"kg"]],
  "Secondi piatti":[
   ["Arista di maiale agli agrumi",24,"kg"],["Arrosto di vitella in salsa",32,"kg"],["Saltimbocca alla romana",35,"kg"],["Polpette al sugo",24,"kg"],["Involtini di bresaola",30,"kg"],["Straccetti di manzo con rucola, reggiano e pachino",38,"kg"],["Involtini di zucchine",26,"kg"],["Rollè di mozzarella con bresaola o salmone",28,"kg"],["Involtini di tacchino",28,"kg"],["Rollè di mozzarella vegetariano",25,"kg"],["Frittatine di verdure (2 pz per porzione)",1,"porz"]],
  "Contorni":[
-  ["Gateau di patate",14,"kg"],["Patate al forno",9,"kg"],["Piselli e pancetta",12,"kg"],["Verdure grigliate",13,"kg"],["Verdure pastellate fritte",14,"kg"],["Verdura ripassata",13,"kg"],["Insalata russa",12,"kg"]],
+  ["Gateau di patate",15,"kg"],["Patate al forno",10,"kg"],["Piselli e pancetta",12,"kg"],["Verdure grigliate",15,"kg"],["Verdure pastellate fritte",16,"kg"],["Verdura ripassata",13,"kg"],["Insalata russa",12,"kg"]],
  "Per le festività":[
-  ["Pastiera napoletana",20,"kg"],["Frappe",30,"kg",null,null,90],["Castagnole",20,"kg",null,null,45],["Biscotti natalizi decorati",20,"kg",null,null,40],["Pangiallo (≈ 300 g)",8,"pz",1]]
+  ["Pastiera napoletana",20,"kg"],["Frappe",30,"kg",null,null,90],["Castagnole",22,"kg",null,null,45],["Biscotti natalizi decorati",20,"kg",null,null,40],["Pangiallo (≈ 300 g)",8,"pz",1]]
 };
 // Bottoncini gourmet: accordion allo stesso livello di Salato, Dolce... [gusto, ingredienti]
 const GOURMET={gruppo:"Bottoncini gourmet",cat:"Bottoncini",prezzo:1.5,gusti:[
@@ -296,19 +320,19 @@ const GOURMET={gruppo:"Bottoncini gourmet",cat:"Bottoncini",prezzo:1.5,gusti:[
 // Menu pronti. tipo: "fisso" (prezzo del pacchetto) | "persona" (prezzo a persona)
 // img: URL o data-URI della foto (facoltativo, lascia "" se non c'è)
 const MENU_PRONTI=[
- {gruppo:"Buffet Classico",menu:[
-  {id:"cl-s",nome:"Buffet Classico Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Ciambellone variegato","1 Crostata"]},
-  {id:"cl-m",nome:"Buffet Classico Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Ciambelloni variegati","2 Crostate"]},
-  {id:"cl-p",nome:"Buffet Classico Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","40 Bottoncini farciti","1,5 kg Rustici mix","3 Ciambelloni variegati","2 Crostate"]}]},
- {gruppo:"Buffet Salato",menu:[
-  {id:"sa-s",nome:"Buffet Salato Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Plumcake salato","1 Torta rustica"]},
-  {id:"sa-m",nome:"Buffet Salato Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Plumcake salati","2 Torte rustiche"]},
-  {id:"sa-p",nome:"Buffet Salato Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","45 Bottoncini farciti","1,5 kg Rustici mix","3 Plumcake salati","2 Torte rustiche"]}]},
- {gruppo:"Apericena",menu:[
-  {id:"ap-su",nome:"Menu Apericena Summer",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Crostini hummus e pomodorini confit","Involtini di tacchino con insalata russa","Pasta fredda mediterranea (pomodorini, zucchine e scamorza)","Rollè di mozzarella con bresaola e rucola","Spiedini di frutta","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]},
-  {id:"ap-wi",nome:"Menu Apericena Winter",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Mini quiche","Lasagna classica al pomodoro","Mini burger vegetariani","Tris di fritti (mini suppì, crocchetta e polpetta provola e melanzane)","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]}]},
- {gruppo:"Capodanno",menu:[
-  {id:"cd",nome:"Menu di Capodanno",sott:"",prezzo:35,tipo:"persona",nota:"",img:"",voci:["§Antipasti","Bottoncini gourmet Nobile: gorgonzola, miele, pere e noci","Vol au vent misti","Crostini hummus e pomodorino confit","Polpetta provola e melanzane","§Primi","Lasagna al salmone e zucchine","§Secondi","Scaloppine funghi e formaggio","Lenticchie e cotechino","§Contorni","Patate arrosto","Crudité di verdure miste","Pane casereccio incluso"]}]}
+ {gruppo:"Menu Buffet Classico",menu:[
+  {id:"cl-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Ciambellone variegato","1 Crostata"]},
+  {id:"cl-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Ciambelloni variegati","2 Crostate"]},
+  {id:"cl-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","40 Bottoncini farciti","1,5 kg Rustici mix","3 Ciambelloni variegati","2 Crostate"]}]},
+ {gruppo:"Menu Buffet Salato",menu:[
+  {id:"sa-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Plumcake salato","1 Torta rustica"]},
+  {id:"sa-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Plumcake salati","2 Torte rustiche"]},
+  {id:"sa-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","45 Bottoncini farciti","1,5 kg Rustici mix","3 Plumcake salati","2 Torte rustiche"]}]},
+ {gruppo:"Menu Apericena",menu:[
+  {id:"ap-su",nome:"Summer",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Crostini hummus e pomodorini confit","Involtini di tacchino con insalata russa","Pasta fredda mediterranea (pomodorini, zucchine e scamorza)","Rollè di mozzarella con bresaola e rucola","Spiedini di frutta","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]},
+  {id:"ap-wi",nome:"Winter",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Mini quiche","Lasagna classica al pomodoro","Mini burger vegetariani","Tris di fritti (mini suppì, crocchetta e polpetta provola e melanzane)","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]}]},
+ {gruppo:"Menu di Capodanno",menu:[
+  {id:"cd",nome:"Capodanno",sott:"",prezzo:35,tipo:"persona",nota:"",img:"",voci:["§Antipasti","Bottoncini gourmet Nobile: gorgonzola, miele, pere e noci","Vol au vent misti","Crostini hummus e pomodorino confit","Polpetta provola e melanzane","§Primi","Lasagna al salmone e zucchine","§Secondi","Scaloppine funghi e formaggio","Lenticchie e cotechino","§Contorni","Patate arrosto","Crudité di verdure miste","Pane casereccio incluso"]}]}
 ];
 // ==========================================
 
@@ -325,7 +349,7 @@ function creaGourmet(){
   voci.forEach(({g,ing,p,n,foto})=>{
     const pid=id++;
     prodotti.push({pid,n,p,u:'pz',step:1,cat:GOURMET.cat,ppk:0,note:'',grp:GOURMET.gruppo}); qty[pid]=0;
-    const d=document.createElement('div');d.className='item gm';d.id='i'+pid;
+    const d=document.createElement('div');d.className='item gm';d.id='i'+pid;d.dataset.k=g==='Classici'?'Salato Bottoncini classici':'Salato Bottoncini gourmet';d.dataset.c='Bottoncini';
     d.innerHTML=`<div class="gfoto" role="img" aria-label="Bottoncini ${g}" style="background-image:url('${FOTO[foto]||''}')"></div>
     <div class="grow"><div class="nome">${g}<small id="s${pid}">${base(p,'pz','',0)}</small></div>
     <div class="qty"><button aria-label="Meno" data-p="${pid}" data-d="-1">−</button><span id="q${pid}">0</span><button aria-label="Più" data-p="${pid}" data-d="1">+</button></div></div>
@@ -334,30 +358,106 @@ function creaGourmet(){
   });
   sub.appendChild(sb);return sub;
 }
-menu.appendChild(creaGourmet());
+const SOTTO={Salato:[['Pizze e rustici',7],['Tramezzini e finger food',7],['Fritti',8]],Dolce:[['Torte',5],['Crostate e biscotti',6],['Monoporzioni e dolcetti',10]]};
+function creaAcc(titolo,badge,par){
+  const det=document.createElement('details');det.className='acc';if(par)det.dataset.par=par;
+  det.innerHTML=`<summary><span class="at"><b>${titolo}</b></span><span class="badge" ${badge}></span></summary>`;
+  const box=document.createElement('div');box.className='accb';det.appendChild(box);menu.appendChild(det);
+  return box;
+}
+const TITOLI={'Primi piatti':'Piatti caldi','Per le festività':'Occasioni speciali'}; let titCorr='';
 for(const cat in LISTINO){
-  const det=document.createElement('details');det.className='acc';
-  det.innerHTML=`<summary><span class="at"><b>${cat}</b></span><span class="badge" data-cat="${cat}"></span></summary>`;
-  const box=document.createElement('div');box.className='accb';
-  LISTINO[cat].forEach(([n,p,u,s,note,ppk0])=>{
+  const sotto=SOTTO[cat];
+  let box=null,subCorr='';const inizi={};{let k=0;(sotto||[]).forEach(([t,c])=>{inizi[k]=t;k+=c})}
+  if(sotto){const h=document.createElement('h3');h.className='cattit';h.dataset.par=cat;h.textContent=cat;menu.appendChild(h);if(cat==='Salato'){const g=creaGourmet();g.dataset.par=cat;menu.appendChild(g)}}
+  else{ if(TITOLI[cat]){titCorr=TITOLI[cat];const h=document.createElement('h3');h.className='cattit';h.dataset.par=titCorr;h.textContent=titCorr;menu.appendChild(h)} box=creaAcc(cat,`data-cat="${cat}"`,titCorr||undefined) }
+  LISTINO[cat].forEach(([n,p,u,s,note,ppk0],ix)=>{
+    if(inizi[ix]){subCorr=inizi[ix];box=creaAcc(subCorr,`data-grp="${subCorr}"`,cat)}
     const ppk=MOSTRA_PEZZI?ppk0:0;
     const step=s||(u==='kg'?0.5:1); const pid=id++;
-    prodotti.push({pid,n,p,u,step,cat,ppk:ppk||0,note}); qty[pid]=0;
-    const d=document.createElement('div');d.className='item';d.id='i'+pid;
+    prodotti.push({pid,n,p,u,step,cat,ppk:ppk||0,note,grp:subCorr||undefined}); qty[pid]=0;
+    const d=document.createElement('div');d.className='item';d.id='i'+pid;d.dataset.k=cat+' '+subCorr;d.dataset.c=cat;
     d.innerHTML=`<div class="nome">${n}<small id="s${pid}">${base(p,u,note,ppk)}</small></div>
     <div class="qty"><button aria-label="Meno" data-p="${pid}" data-d="-1">−</button><span id="q${pid}">0</span><button aria-label="Più" data-p="${pid}" data-d="1">+</button></div>`;
     box.appendChild(d);
   });
-  det.appendChild(box);menu.appendChild(det);
 }
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let apertiPrima=null;
+function filtra(){
+  const q=norm(el('cerca').value.trim());
+  const accs=[...menu.querySelectorAll('details.acc')];
+  if(q&&!apertiPrima)apertiPrima=accs.map(a=>a.open);
+  let tot=0;
+  accs.forEach(a=>{
+    let n=0,sottoVis=null;
+    [...a.querySelector('.accb').children].reverse().forEach(c=>{
+      if(c.classList.contains('item')){const ok=!q||norm(c.textContent+' '+(c.dataset.k||'')).includes(q);c.style.display=ok?'':'none';if(ok){n++;sottoVis=true}}
+      else if(c.classList.contains('subt')){c.style.display=(!q||sottoVis)?'':'none';sottoVis=null}
+    });
+    a.style.display=(!q||n)?'':'none';
+    if(q)a.open=n>0;
+    tot+=n;
+  });
+  menu.querySelectorAll('.cattit').forEach(h=>{h.style.display=(!q||accs.some(a=>a.dataset.par===h.dataset.par&&a.style.display!=='none'))?'':'none'});
+  if(!q&&apertiPrima){accs.forEach((a,i)=>{a.open=apertiPrima[i]});apertiPrima=null}
+  el('nessuno').style.display=(q&&!tot)?'block':'none';
+}
+const sugg=el('sugg');let suggI=-1,suggList=[];
+const escH=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function evid(t,q){const i=norm(t).indexOf(q);return i<0?escH(t):escH(t.slice(0,i))+'<mark>'+escH(t.slice(i,i+q.length))+'</mark>'+escH(t.slice(i+q.length))}
+function chiudiSugg(){sugg.hidden=true;suggI=-1;el('cerca').setAttribute('aria-expanded','false')}
+function costruisciSugg(){
+  const q=norm(el('cerca').value.trim());
+  if(q.length<2){chiudiSugg();return}
+  const items=[...menu.querySelectorAll('.item')];
+  const gruppi=new Set(Object.keys(LISTINO).concat(Object.values(SOTTO).flat().map(x=>x[0])));
+  const gr=[...gruppi].filter(g=>norm(g).split(/\s+/).some(w=>w.startsWith(q))).map(g=>({t:g,s:items.filter(i=>norm(i.dataset.k).includes(norm(g))).length+' prodotti',g:1}));
+  const pr=[];
+  items.forEach(i=>{
+    const nome=i.querySelector('.nome').firstChild.textContent.trim();
+    const k=norm(nome),inK=norm(i.dataset.k||'');
+    let r=-1;
+    if(k.split(/\s+/).some(w=>w.startsWith(q)))r=0;else if(q.length>=3&&k.includes(q))r=1;else if(q.length>=3&&inK.includes(q))r=2;
+    if(r>=0)pr.push({t:nome,s:i.dataset.c||'',r,el:i});
+  });
+  pr.sort((a,b)=>a.r-b.r);
+  suggList=gr.slice(0,2).concat(pr.slice(0,6));
+  if(!suggList.length){chiudiSugg();return}
+  sugg.innerHTML=suggList.map((x,i)=>`<li role="option" data-i="${i}"${x.g?' class="gr"':''}><span>${x.g?'<b>'+evid(x.t,q)+'</b>':evid(x.t,q)}</span><small>${escH(x.s)}</small></li>`).join('');
+  sugg.hidden=false;suggI=-1;el('cerca').setAttribute('aria-expanded','true');
+}
+function scegliSugg(i){
+  const x=suggList[i];if(!x)return;
+  el('cerca').value=x.t;aggX();chiudiSugg();filtra();el('cerca').blur();
+  const primo=[...menu.querySelectorAll('.item')].find(e=>e.style.display!=='none');
+  if(primo)setTimeout(()=>primo.scrollIntoView({behavior:'smooth',block:'center'}),50);
+}
+const aggX=()=>{el('cercaX').hidden=!el('cerca').value};
+el('cerca').addEventListener('input',()=>{aggX();filtra();costruisciSugg()});
+el('cercaX').addEventListener('mousedown',e=>e.preventDefault());
+el('cercaX').addEventListener('click',()=>{el('cerca').value='';aggX();filtra();chiudiSugg();el('cerca').focus()});
+el('cerca').addEventListener('focus',costruisciSugg);
+el('cerca').addEventListener('blur',()=>setTimeout(chiudiSugg,150));
+el('cerca').addEventListener('keydown',e=>{
+  const li=[...sugg.children];
+  if(e.key==='ArrowDown'&&li.length){e.preventDefault();suggI=(suggI+1)%li.length}
+  else if(e.key==='ArrowUp'&&li.length){e.preventDefault();suggI=(suggI-1+li.length)%li.length}
+  else if(e.key==='Enter'&&suggI>=0){e.preventDefault();scegliSugg(suggI);return}
+  else if(e.key==='Escape'){chiudiSugg();return}
+  else return;
+  li.forEach((n,i)=>n.setAttribute('aria-selected',i===suggI?'true':'false'));
+});
+sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();scegliSugg(+li.dataset.i)}});
+sugg.addEventListener('touchstart',e=>{const li=e.target.closest('li');if(li){e.preventDefault();scegliSugg(+li.dataset.i)}},{passive:false});
 const pronti=el('pronti'); const tutti=[];
 MENU_PRONTI.forEach(g=>{
   const det=document.createElement('details');det.className='acc';
-  det.innerHTML=`<summary><span class="at"><b>${g.gruppo}</b><small>${g.menu.map(m=>m.nome.split(' ').pop()).join(' · ')}</small></span><span class="badge" data-g="${g.gruppo}"></span></summary>`;
+  det.innerHTML=`<summary><span class="at"><b>${g.gruppo}</b>${g.menu.length>1?`<small>${g.menu.map(m=>m.nome).join(' · ')}</small>`:''}</span><span class="badge" data-g="${g.gruppo}"></span></summary>`;
   const body=document.createElement('div');body.className='accb';
   const c=document.createElement('div');c.className='cards'+(g.menu.length===2?' due':'');
   g.menu.forEach(m=>{
-    m.g=g.gruppo;tutti.push(m);
+    m.g=g.gruppo;m.lungo=g.menu.length===1?g.gruppo:g.gruppo+' '+m.nome;tutti.push(m);
     const d=document.createElement('div');d.className='card';d.tabIndex=0;d.setAttribute('role','button');d.dataset.id=m.id;
     d.innerHTML=(m.img?`<div class="foto" style="background-image:url('${m.img}')"></div>`:'')
       +`<h3>${m.nome}</h3>${m.sott?`<div class="sott">${m.sott}</div>`:''}<ul>${m.voci.map(v=>v[0]==='§'?`<li class="vh">${v.slice(1)}</li>`:`<li>${v}</li>`).join('')}</ul><div class="prezzo">${eur(m.prezzo)}${m.tipo==='persona'?' a persona':''}</div>`
@@ -413,7 +513,7 @@ function calc(){
   const cg={};prodotti.forEach(p=>{if(p.grp&&qty[p.pid]>0)cg[p.grp]=(cg[p.grp]||0)+1});
   document.querySelectorAll('#menu .badge[data-grp]').forEach(b=>{const c=cg[b.dataset.grp]||0;b.textContent=c?`${c} aggiunt${c==1?'o':'i'}`:''});
   document.querySelectorAll('#pronti .badge').forEach(b=>{b.textContent=(sel&&sel.g===b.dataset.g)?'✓ Scelto':''});
-  el('dett').textContent=sel?(sel.nome+(n?` + ${n} aggiunt${n==1?'a':'e'}`:'')):(n?`${n} prodott${n==1?'o':'i'} · indicativo`:'Nessun prodotto');
+  el('dett').textContent=sel?(sel.lungo+(n?` + ${n} aggiunt${n==1?'a':'e'}`:'')):(n?`${n} prodott${n==1?'o':'i'} · indicativo`:'Nessun prodotto');
   return tot;
 }
 menu.addEventListener('click',e=>{
@@ -433,7 +533,7 @@ function costruisci(){
   if(el('nome').value)m+='Nome: '+el('nome').value+'\n';
   m+='Persone: '+nPers+'\n';
   m+='Evento: '+evTxt+'\n';
-  if(sel)m+='Menu selezionato: '+sel.nome+' = '+eur(menuTot())+(sel.tipo==='persona'?' ('+eur(sel.prezzo)+' x '+nPers+' persone)':'')+'\n';
+  if(sel)m+='Menu selezionato: '+sel.lungo+' = '+eur(menuTot())+(sel.tipo==='persona'?' ('+eur(sel.prezzo)+' x '+nPers+' persone)':'')+'\n';
   if(el('data').value)m+='Data: '+el('data').value.split('-').reverse().join('/')+(el('ora').value?' alle '+el('ora').value:'')+'\n';
   if(el('modo').value==='ritiro')m+='Ritiro in sede\n';
   else if(el('modo').value==='definire')m+='Ritiro o consegna: ancora da definire\n';
@@ -503,7 +603,7 @@ function riepilogo(){
   const riga=(k,v,pz)=>`<div class="rr"><span>${k}</span><b${pz?' class="pz"':''}>${v}</b></div>`;
   let r='';
   if(sel){
-    r+='<h3>Menu selezionato</h3>'+riga(esc(sel.nome),eur(menuTot()),1);
+    r+='<h3>Menu selezionato</h3>'+riga(esc(sel.lungo),eur(menuTot()),1);
     if(sel.tipo==='fisso'&&sel.sott)r+=`<div class="note">${esc(sel.sott)}</div>`;
     if(sel.tipo==='persona')r+=`<div class="note">${eur(sel.prezzo)} a persona × ${nPers} persone</div>`;
   }
@@ -552,7 +652,7 @@ function azzera(){
   setPers(10);el('evento').value='';el('modo').value='';
   el('boxCons').style.display='none';el('boxAltro').style.display='none';
   el('errEv').style.display='none';el('errModo').style.display='none';el('errInd').style.display='none';el('errMenu').style.display='none';
-  document.querySelectorAll('details.acc').forEach(x=>{x.open=false});setMode('promo');
+  el('cerca').value='';el('cercaX').hidden=true;apertiPrima=null;filtra();document.querySelectorAll('details.acc').forEach(x=>{x.open=false});setMode('promo');
   calc();vai(1);
 }
 el('azzera').onclick=azzera;
