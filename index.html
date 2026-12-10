@@ -216,8 +216,7 @@ input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance
     <div class="err" id="errEv">Scegli il tipo di evento.</div>
     <div id="boxAltro" style="display:none"><label for="altro">Quale evento?</label><input id="altro"></div>
     <label for="persone">Numero di persone <span class="req">*</span></label>
-    <div class="qty" id="boxPers"><button type="button" class="pstep2" data-d="-1" aria-label="Meno">−</button><input class="pn" id="persone" type="number" min="10" inputmode="numeric" value="10"><button type="button" class="pstep2" data-d="1" aria-label="Più">+</button></div>
-    <p class="note">Minimo 10 persone.</p>
+    <div class="qty" id="boxPers"><button type="button" class="pstep2" data-d="-1" aria-label="Meno">−</button><input class="pn" id="persone" type="number" min="1" inputmode="numeric" value="1"><button type="button" class="pstep2" data-d="1" aria-label="Più">+</button></div>
     <div class="row">
       <div><label for="data">Data</label><input id="data" type="date"></div>
       <div><label for="ora">Ora</label><input id="ora" type="time"></div>
@@ -334,7 +333,7 @@ const MENU_PRONTI=[
 ];
 // ==========================================
 
-const qty={}; const el=id=>document.getElementById(id); let sel=null, nPers=10; const MIN_PERS=10;
+const qty={}; const el=id=>document.getElementById(id); let sel=null, nPers=1; const MIN_PERS=1, DEF_PERS=1;
 const eur=n=>n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const prodotti=[]; let id=0;
 const base=(p,u,note,ppk)=>eur(p)+' / '+(u==='porz'?'porzione':u)+(ppk?' · circa '+ppk+' pz/kg':'')+(note?' · '+note:'');
@@ -459,7 +458,7 @@ MENU_PRONTI.forEach(g=>{
     const d=document.createElement('div');d.className='card';d.tabIndex=0;d.setAttribute('role','button');d.dataset.id=m.id;
     d.innerHTML=(m.img?`<div class="foto" style="background-image:url('${m.img}')"></div>`:'')
       +`<h3>${m.nome}</h3>${m.sott?`<div class="sott">${m.sott}</div>`:''}<ul>${m.voci.map(v=>v[0]==='§'?`<li class="vh">${v.slice(1)}</li>`:`<li>${v}</li>`).join('')}</ul><div class="prezzo">${eur(m.prezzo)}${m.tipo==='persona'?' a persona':''}</div>`
-      +(m.tipo==='persona'?`<div class="pers"><span>Per quante persone?<small class="pmin">Minimo 10</small></span><div class="qty"><button type="button" class="pstep" data-d="-1" aria-label="Meno">−</button><input class="pn" type="number" min="10" inputmode="numeric" value="${nPers}"><button type="button" class="pstep" data-d="1" aria-label="Più">+</button></div></div>`:'')
+      +(m.tipo==='persona'?`<div class="pers"><span>Per quante persone?</span><div class="qty"><button type="button" class="pstep" data-d="-1" aria-label="Meno">−</button><input class="pn" type="number" min="1" inputmode="numeric" value="${nPers}"><button type="button" class="pstep" data-d="1" aria-label="Più">+</button></div></div>`:'')
       +(m.nota?`<div class="sott">${m.nota}</div>`:'');
     c.appendChild(d);
   });
@@ -472,7 +471,7 @@ function menuTot(){
 function scegli(id){
   const m=tutti.find(x=>x.id===id);
   sel=(sel&&sel.id===id)?null:m;
-  if(!sel){nPers=MIN_PERS;document.querySelectorAll('.pn').forEach(i=>{i.value=nPers})}
+  if(!sel){nPers=DEF_PERS;document.querySelectorAll('.pn').forEach(i=>{i.value=nPers})}
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',!!sel&&c.dataset.id===sel.id));
   calc();
 }
