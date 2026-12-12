@@ -45,6 +45,7 @@ textarea{min-height:64px}
 .cards{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:560px){.cards{grid-template-columns:repeat(3,1fr)}.cards.due{grid-template-columns:repeat(2,1fr)}}
 .card{background:#fff;border:2px solid var(--linea);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.card .promo{align-self:flex-start;background:var(--avorio-d);color:var(--terra-d);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .card.sel{border-color:var(--terra);background:#FFF7EE;box-shadow:0 0 0 3px rgba(184,92,56,.15)}
 .card h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:0;color:var(--terra-d);line-height:1.1}
 .card .sott{font-size:.85rem;color:var(--muted)}
@@ -320,13 +321,13 @@ const GOURMET={gruppo:"Bottoncini gourmet",cat:"Bottoncini",prezzo:1.5,gusti:[
 // img: URL o data-URI della foto (facoltativo, lascia "" se non c'è)
 const MENU_PRONTI=[
  {gruppo:"Menu Buffet Classico",menu:[
-  {id:"cl-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Ciambellone variegato","1 Crostata"]},
-  {id:"cl-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Ciambelloni variegati","2 Crostate"]},
-  {id:"cl-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","40 Bottoncini farciti","1,5 kg Rustici mix","3 Ciambelloni variegati","2 Crostate"]}]},
+  {id:"cl-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:95,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini","1 kg di Pizzette di sfoglia (≈ 50 pz)","20 Bottoncini farciti","½ kg Rustici mix (≈ 36 pz)","1 Ciambellone variegato","1 Crostata"]},
+  {id:"cl-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini","1,5 kg di Pizzette di sfoglia (≈ 75 pz)","30 Bottoncini farciti","1 kg Rustici mix (≈ 72 pz)","2 Ciambelloni variegati","2 Crostate"]},
+  {id:"cl-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:190,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini","2 kg di Pizzette di sfoglia (≈ 100 pz)","40 Bottoncini farciti","1,5 kg Rustici mix (≈ 108 pz)","3 Ciambelloni variegati","3 Crostate"]}]},
  {gruppo:"Menu Buffet Salato",menu:[
-  {id:"sa-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:90,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini mignon","1 kg di Pizzette di sfoglia","20 Bottoncini farciti","½ kg Rustici mix","1 Plumcake salato","1 Torta rustica"]},
-  {id:"sa-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini mignon","1,5 kg di Pizzette di sfoglia","30 Bottoncini farciti","1 kg Rustici mix","2 Plumcake salati","2 Torte rustiche"]},
-  {id:"sa-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:180,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini mignon","2 kg di Pizzette di sfoglia","45 Bottoncini farciti","1,5 kg Rustici mix","3 Plumcake salati","2 Torte rustiche"]}]},
+  {id:"sa-s",nome:"Small",sott:"Ideale per 20 persone",persone:20,prezzo:95,tipo:"fisso",nota:"",img:"",voci:["40 Tramezzini","1 kg di Pizzette di sfoglia (≈ 50 pz)","20 Bottoncini farciti","½ kg Rustici mix (≈ 36 pz)","1 Plumcake salato","1 Torta rustica"]},
+  {id:"sa-m",nome:"Medium",sott:"Ideale per 30 persone",persone:30,prezzo:140,tipo:"fisso",nota:"",img:"",voci:["60 Tramezzini","1,5 kg di Pizzette di sfoglia (≈ 75 pz)","30 Bottoncini farciti","1 kg Rustici mix (≈ 72 pz)","2 Plumcake salati","2 Torte rustiche"]},
+  {id:"sa-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:190,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini","2 kg di Pizzette di sfoglia (≈ 100 pz)","45 Bottoncini farciti","1,5 kg Rustici mix (≈ 108 pz)","3 Plumcake salati","3 Torte rustiche"]}]},
  {gruppo:"Menu Apericena",menu:[
   {id:"ap-su",nome:"Summer",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Crostini hummus e pomodorini confit","Involtini di tacchino con insalata russa","Pasta fredda mediterranea (pomodorini, zucchine e scamorza)","Rollè di mozzarella con bresaola e rucola","Spiedini di frutta","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]},
   {id:"ap-wi",nome:"Winter",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Mini quiche","Lasagna classica al pomodoro","Mini burger vegetariani","Tris di fritti (mini suppì, crocchetta e polpetta provola e melanzane)","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]}]},
@@ -457,7 +458,7 @@ MENU_PRONTI.forEach(g=>{
     m.g=g.gruppo;m.lungo=g.menu.length===1?g.gruppo:g.gruppo+' '+m.nome;tutti.push(m);
     const d=document.createElement('div');d.className='card';d.tabIndex=0;d.setAttribute('role','button');d.dataset.id=m.id;
     d.innerHTML=(m.img?`<div class="foto" style="background-image:url('${m.img}')"></div>`:'')
-      +`<h3>${m.nome}</h3>${m.sott?`<div class="sott">${m.sott}</div>`:''}<ul>${m.voci.map(v=>v[0]==='§'?`<li class="vh">${v.slice(1)}</li>`:`<li>${v}</li>`).join('')}</ul><div class="prezzo">${eur(m.prezzo)}${m.tipo==='persona'?' a persona':''}</div>`
+      +`<span class="promo">In promozione</span><h3>${m.nome}</h3>${m.sott?`<div class="sott">${m.sott}</div>`:''}<ul>${m.voci.map(v=>v[0]==='§'?`<li class="vh">${v.slice(1)}</li>`:`<li>${v}</li>`).join('')}</ul><div class="prezzo">${eur(m.prezzo)}${m.tipo==='persona'?' a persona':''}</div>`
       +(m.tipo==='persona'?`<div class="pers"><span>Per quante persone?</span><div class="qty"><button type="button" class="pstep" data-d="-1" aria-label="Meno">−</button><input class="pn" type="number" min="1" inputmode="numeric" value="${nPers}"><button type="button" class="pstep" data-d="1" aria-label="Più">+</button></div></div>`:'')
       +(m.nota?`<div class="sott">${m.nota}</div>`:'');
     c.appendChild(d);
