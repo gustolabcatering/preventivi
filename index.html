@@ -291,7 +291,7 @@ const MOSTRA_PEZZI = false; // metti true per mostrare i pezzi per kg (stime in 
 const LISTINO = {
  "Salato":[
   ["Pizza bianca/rossa",12,"kg"],["Pizza rustica farcita (verdura ripassata, fontina e mortadella)",20,"kg"],["Rustici mix",16,"kg",null,null,50],["Pizzette rosse di sfoglia",16,"kg",null,null,35],["Pizzette miste di pasta di pizza",16,"kg",null,null,30],["Torta rustica farcita",18,"kg"],["Pizza bianca con mortadella",18,"kg"],
-  ["Tramezzini",1,"pz"],["Tramezzini mignon",0.8,"pz"],["Vol au vent mix",1,"pz"],["Spiedini salati",1.5,"pz"],["Crostini hummus e pomodorini confit",0.8,"pz"],["Cornetti salati",1,"pz"],["Plumcake salato (≈ 400 g)",10,"pz",1],
+  ["Tramezzini",1,"pz"],["Tramezzini mignon",0.8,"pz"],["Vol au vent mix",1,"pz"],["Spiedini salati",1.5,"pz"],["Crostini hummus e pomodorini confit",0.8,"pz"],["Mini quiche",0.8,"pz"],["Cornetti salati",1,"pz"],["Plumcake salato (≈ 400 g)",10,"pz",1],
   ["Mini panzerotti",0.8,"pz"],["Fiori di zucca (alici e mozzarella)",1.5,"pz"],["Olive ascolane",0.8,"pz"],["Nuggets di pollo",0.6,"pz"],["Mini burger vegetariani",1.2,"pz"],["Crocchette di patate",0.5,"pz"],["Mini supplì",0.8,"pz"],["Polpette provola e melanzane",0.8,"pz"]],
  "Dolce":[
   ["Torta",22,"kg"],["Cheesecake",20,"kg"],["Tiramisù",22,"kg"],["Rotolo gourmet",22,"kg"],["Millefoglie",22,"kg",null,null,25],
@@ -331,7 +331,7 @@ const MENU_PRONTI=[
   {id:"sa-p",nome:"Pro",sott:"Ideale per 40 persone",persone:40,prezzo:190,tipo:"fisso",nota:"",img:"",voci:["90 Tramezzini","2 kg di Pizzette di sfoglia (≈ 100 pz)","45 Bottoncini farciti","1,5 kg Rustici mix (≈ 108 pz)","3 Plumcake salati","3 Torte rustiche"]}]},
  {gruppo:"Menu Apericena",menu:[
   {id:"ap-su",nome:"Summer",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Crostini hummus e pomodorini confit","Involtini di tacchino con insalata russa","Pasta fredda mediterranea (pomodorini, zucchine e scamorza)","Rollè di mozzarella con bresaola e rucola","Spiedini di frutta","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]},
-  {id:"ap-wi",nome:"Winter",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Mini quiche","Lasagna classica al pomodoro","Mini burger vegetariani","Tris di fritti (mini suppì, crocchetta e polpetta provola e melanzane)","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]}]},
+  {id:"ap-wi",nome:"Winter",sott:"",prezzo:15,tipo:"persona",nota:"",img:"",voci:["Bottoncini gourmet","Mini quiche","Lasagna classica al pomodoro","Torta rustica","Mini burger vegetariani","Tris di fritti (mini suppì, crocchetta e polpetta provola e melanzane)","Tartellette dolci (crema pasticcera con frutta, cioccolato)"]}]},
 ];
 // ==========================================
 
@@ -357,7 +357,7 @@ function creaGourmet(){
   });
   sub.appendChild(sb);return sub;
 }
-const SOTTO={Salato:[['Pizze e rustici',7],['Tramezzini e finger food',7],['Fritti',8]],Dolce:[['Torte',5],['Crostate e biscotti',6],['Monoporzioni e dolcetti',10]]};
+const SOTTO={Salato:[['Pizze e rustici',7],['Tramezzini e finger food',8],['Fritti',8]],Dolce:[['Torte',5],['Crostate e biscotti',6],['Monoporzioni e dolcetti',10]]};
 function creaAcc(titolo,badge,par){
   const det=document.createElement('details');det.className='acc';if(par)det.dataset.par=par;
   det.innerHTML=`<summary><span class="at"><b>${titolo}</b></span><span class="badge" ${badge}></span></summary>`;
