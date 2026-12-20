@@ -243,6 +243,8 @@ textarea.f{height:80px;padding:10px 12px}
 <script>
 {
 const D=JSON.parse(document.getElementById('dati').textContent);
+// menu stagionali: con "dal"/"al" (mese-giorno) compaiono solo in quel periodo, poi spariscono da soli
+{const t=new Date(),o=(t.getMonth()+1)*100+t.getDate(),n=v=>{const[m,g]=v.split('-').map(Number);return m*100+g};const ok=m=>{if(!m.dal||!m.al)return true;const a=n(m.dal),b=n(m.al);return a<=b?o>=a&&o<=b:o>=a||o<=b};D.menu=D.menu.map(g=>({...g,menu:g.menu.filter(ok)})).filter(g=>g.menu.length)}
 const TEL="393382863573",EMAIL="gustolabcatering@gmail.com";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
