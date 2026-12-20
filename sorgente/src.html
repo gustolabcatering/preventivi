@@ -84,6 +84,9 @@ main h3{font-size:24px;margin:22px 0 12px}
 .card:hover{box-shadow:0 6px 20px rgba(80,40,20,.1)}
 .card.on{border-color:var(--terra);box-shadow:0 0 0 1px var(--terra)}
 .ph{aspect-ratio:4/3;background:var(--tl) center/cover;border:0;padding:0;width:100%;display:grid;place-items:center;font:700 56px "Cormorant Garamond",serif;color:var(--terra);position:relative}
+.ph.mph{aspect-ratio:3/2}
+.mph .pill{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#FAF4E8;color:#9A4727;border-radius:999px;padding:6px 26px 8px;text-align:center;font:italic 700 32px/1.05 "Cormorant Garamond",serif;box-shadow:0 12px 32px rgba(80,40,20,.2);white-space:nowrap}
+.mph .pill small{display:block;font:500 11px/1.3 Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7A6657}
 .ph .lb{position:absolute;left:8px;bottom:8px;font:500 12px Jost,sans-serif;background:var(--card);color:var(--muted);border-radius:8px;padding:2px 8px}
 .cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .nm{background:none;border:0;padding:0;text-align:left;font-weight:500;font-size:16px;line-height:1.3}
@@ -127,6 +130,9 @@ nav.side a.vf.on{background:#4F6128;color:#fff}
  .ph{aspect-ratio:auto;height:100%;min-height:118px;font-size:40px}
  .ph .lb{display:none}
  .card.mc{display:flex}
+ .mc .ph.mph{aspect-ratio:3/2;height:auto;min-height:0}
+ .mph .pill{font-size:24px;padding:4px 16px 6px}
+ .mph .pill small{font-size:10px}
  #promo .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
  .cb{padding:10px 12px;gap:6px}
 }
@@ -291,6 +297,7 @@ const card=i=>`<article class="card${qty[i.id]?' on':''}" id="c${i.id}"${i.veg?'
  <div class="al">${i.veg?(i.veg==='anche'?'<span class="veg">Anche vegetariano</span>':'<span class="veg">Vegetariano</span>'):''}${alH(i.all,3)}</div>
  <div class="ft" id="f${i.id}">${ctrl(i)}</div></div></article>`;
 const menuCard=m=>`<article class="card mc${mq[m.id]?' on':''}" id="m${m.id}" data-k="${esc(norm(m.lungo+' menu promozione '+m.voci.join(' ')))}">
+ ${m.img?`<button class="ph mph" data-m="${m.id}" style="background-image:url('foto/${m.img}.webp?v=14')" aria-label="Cosa contiene ${esc(m.lungo)}"><span class="pill" aria-hidden="true"><small>${esc(m.gruppo.replace(/^Menu (Buffet )?/,''))}</small>${esc(m.nome)}</span></button>`:''}
  <div class="cb"><span class="al"><span class="promo">In promozione</span><span>${esc(m.gruppo)}</span></span><button class="nm" data-m="${m.id}" style="font:700 28px 'Cormorant Garamond',serif">${esc(m.nome)}</button>
  <div style="color:var(--muted);font-size:14px">${esc(m.sott||(m.tipo==='persona'?'Prezzo a persona':''))}</div>
  <div class="pr num" style="font-size:20px">${eur(m.prezzo)} <small>${m.tipo==='persona'?'a persona':'il pacchetto'}</small></div>
@@ -351,7 +358,7 @@ function apri(id){const i=P[id];detId=id;cartOpen=false;
  const ct=$('carr');if(ct)ct.addEventListener('scroll',()=>{const k=Math.round(ct.scrollLeft/ct.clientWidth);ct.parentNode.querySelectorAll('.dots span').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true});
  if(!$('det').open)$('det').showModal()}
 function apriMenu(id){const m=MENU.find(x=>x.id===id);cartOpen=false;detId=null;
- $('detC').innerHTML=`<div class="db" style="padding-top:28px"><div class="al"><span>${esc(m.gruppo)}</span></div><h2 style="margin-top:8px">${esc(m.lungo)}</h2><div class="pr num" style="font-size:20px">${eur(m.prezzo)} <small>${m.tipo==='persona'?'a persona':'il pacchetto'}</small></div>${m.sott?`<p style="color:var(--muted)">${esc(m.sott)}</p>`:''}
+ $('detC').innerHTML=`${m.img?`<div class="dimg" role="img" aria-label="${esc(m.lungo)}" style="background-image:url('foto/${m.img}.webp?v=14')"></div>`:''}<div class="db"${m.img?'':' style="padding-top:28px"'}><div class="al"><span>${esc(m.gruppo)}</span></div><h2 style="margin-top:8px">${esc(m.lungo)}</h2><div class="pr num" style="font-size:20px">${eur(m.prezzo)} <small>${m.tipo==='persona'?'a persona':'il pacchetto'}</small></div>${m.sott?`<p style="color:var(--muted)">${esc(m.sott)}</p>`:''}
  <h4>Cosa contiene</h4><ul class="voci">${m.voci.map(v=>v.startsWith('§')?`<li class="h">${esc(v.slice(1))}</li>`:`<li>${esc(v)}</li>`).join('')}</ul>
  <p class="disc">Gli allergeni dipendono dai prodotti del menu: trovi il dettaglio nella scheda di ciascun prodotto del listino.</p>
  <div class="dft"><span style="color:var(--muted);font-size:14px">${m.tipo==='persona'?'Si ordina per numero di persone':'Si ordina a pacchetto'}</span><div id="mq">${mctrl(m,'Aggiungi questo menu')}</div></div></div>`;
