@@ -226,7 +226,11 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 .req{color:var(--terra)}
 input.f,select.f,textarea.f{width:100%;height:46px;border:1px solid var(--linea);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
 textarea.f{height:80px;padding:10px 12px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+/* Data e ora: su iPhone i campi data/ora hanno una larghezza minima propria e finivano attaccati o sovrapposti */
+.row>div{min-width:0}
+input.f[type=date],input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
+input.f::-webkit-date-and-time-value{text-align:left}
 .err{color:#b3261e;font-size:13px;margin-top:4px}
 .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
 .send{display:grid;gap:10px;margin-top:16px}
