@@ -4,7 +4,7 @@ Prima avvia un server dalla radice del repository:  python3 -m http.server 8765
 Poi:  python3 sorgente/verifica.py   -> nessun errore JS, nessuna foto rotta, filtro vegetariano e invio funzionanti."""
 import asyncio, sys
 from playwright.async_api import async_playwright
-URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/index.html'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/anteprima/index.html'
 async def main():
     ok = True
     async with async_playwright() as p:
