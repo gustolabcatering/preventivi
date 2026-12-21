@@ -296,7 +296,8 @@ const phTxt=i=>i.foto?(i.fx?`<span class="nf" aria-hidden="true">${i.fx.length+1
 const alH=(a,max)=>{if(!a.length)return '<span class="nd">Allergeni da verificare</span>';const v=max&&a.length>max?a.slice(0,max):a;return v.map(x=>`<span>${esc(AL_CAP(x))}</span>`).join('')+(v.length<a.length?`<span>+${a.length-v.length}</span>`:'')};
 // stima dei pezzi o del peso, dalle note del listino
 const stima=(i,q)=>{if(!q||!i.nota)return '';const n=i.nota;let m;
- if(i.u==='kg'&&(m=n.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*pz in 1\s*kg/))){const x=Math.round(q*m[1]),y=m[2]?Math.round(q*m[2]):x;return '≈ '+(x===y?x:x+'–'+y)+' pezzi'}
+ if(i.u==='kg'&&(m=n.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*(pz|fette|crêpes|porzioni) in 1\s*kg/))){const x=Math.round(q*m[1]),y=m[2]?Math.round(q*m[2]):x;return '≈ '+(x===y?x:x+'–'+y)+' '+(m[3]==='pz'?'pezzi':m[3])}
+ if(i.u==='kg'&&(m=n.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*persone con 1\s*kg/))){const x=Math.round(q*m[1]),y=m[2]?Math.round(q*m[2]):x;return 'per ≈ '+(x===y?x:x+'–'+y)+' persone'}
  if(i.u==='kg'&&(m=n.match(/(\d+)\s*g cad/)))return '≈ '+Math.round(q*1000/m[1])+' pezzi';
  if(i.u==='pz'&&(m=n.match(/(\d+)(?:\s*-\s*(\d+))?\s*g/))){const a=+m[1],b=+(m[2]||m[1]),f=g=>g>=1000?(g/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' kg':Math.round(g)+' g';const fa=f(q*a),fb=f(q*b),ua=fa.split(' ')[1];return '≈ '+(a===b?fa:(ua===fb.split(' ')[1]?fa.split(' ')[0]+'–'+fb:fa+'–'+fb))+' in tutto'}
  return ''};
