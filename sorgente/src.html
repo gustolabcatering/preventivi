@@ -232,6 +232,11 @@ textarea.f{height:80px;padding:10px 12px}
 input.f[type=date],input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
 input.f::-webkit-date-and-time-value{text-align:left}
 .err{color:#b3261e;font-size:13px;margin-top:4px}
+/* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
+.stp.pers{border-color:var(--linea);background:var(--card)}
+.stp.pers button,.stp.pers span{color:var(--ink)}
+.stp.pers.errato{border-color:#b3261e}
+.stp.pers.errato span{color:#b3261e}
 .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
 .send{display:grid;gap:10px;margin-top:16px}
 .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
@@ -380,7 +385,7 @@ function step2(){
  <form id="fm" novalidate>
  <label for="nome">Nome <span class="req">*</span></label><input class="f" id="nome" value="${esc(F.nome||'')}" autocomplete="given-name"><div class="err" id="eNome" hidden>Scrivi il tuo nome.</div>
  <label for="evento">Tipo di evento <span class="req">*</span></label><select class="f" id="evento"><option value="">Scegli…</option>${o('evento',EV)}</select><div class="err" id="eEv" hidden>Scegli il tipo di evento.</div>
- <label>Numero di persone <span class="req">*</span></label><div class="stp" style="width:max-content"><button type="button" data-pp="-1" aria-label="Meno persone">−</button><span class="num" id="np">${nPers}</span><button type="button" data-pp="1" aria-label="Più persone">+</button></div><div class="err" id="ePers" hidden>Indica quante persone saranno all'evento.</div>
+ <label>Numero di persone <span class="req">*</span></label><div class="stp pers" style="width:max-content"><button type="button" data-pp="-1" aria-label="Meno persone">−</button><span class="num" id="np">${nPers}</span><button type="button" data-pp="1" aria-label="Più persone">+</button></div><div class="err" id="ePers" hidden>Indica quante persone saranno all'evento.</div>
  <div class="row"><div><label for="data">Data</label><input class="f" type="date" id="data" value="${esc(F.data||'')}"></div><div><label for="ora">Ora</label><input class="f" type="time" id="ora" value="${esc(F.ora||'')}"></div></div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
@@ -392,7 +397,7 @@ function step2(){
  fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','int','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';save()});
  fm.addEventListener('submit',e=>{e.preventDefault();
   const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
-  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);
+  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);$('np').parentElement.classList.toggle('errato',!ok.ePers);
   if(Object.values(ok).every(Boolean))step3();else fm.querySelector('.err:not([hidden])')?.previousElementSibling?.focus()});
 }
 function msg(){
@@ -425,7 +430,7 @@ document.addEventListener('click',e=>{
  else if(d.ma){mstep(d.mi,d.ma==='+'?1:-1)}
  else if(d.mrm){mq[d.mrm]=1;mstep(d.mrm,-1)}
  else if(d.rm){delete qty[d.rm];upd(+d.rm)}
- else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').textContent=nPers;if(nPers>0&&$('ePers'))$('ePers').hidden=true;refresh()}
+ else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').textContent=nPers;if(nPers>0&&$('ePers')){$('ePers').hidden=true;$('np').parentElement.classList.remove('errato')}refresh()}
  else if(d.close!==undefined){b.closest('dialog').close()}
  else if(d.go!==undefined){if($('det').open)$('det').close();step2()}
  else if(b.id==='azz'){if(!azzOk){azzOk=true;b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{azzOk=false},3000)}else{qty={};mq={};nPers=0;F={};azzOk=false;P.forEach(i=>{$('f'+i.id).innerHTML=ctrl(i);$('c'+i.id).classList.remove('on')});MENU.forEach(m=>{$('fm'+m.id).innerHTML=mctrl(m);$('m'+m.id).classList.remove('on')});refresh()}}
