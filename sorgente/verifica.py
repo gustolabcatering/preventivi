@@ -25,6 +25,10 @@ async def main():
             if nm == 'mobile': await pg.click('#barInfo'); await pg.wait_for_timeout(300); await pg.click('#det [data-go]')
             else: await pg.click('#cart [data-go]')
             await pg.fill('#nome', 'Prova'); await pg.select_option('#evento', index=1); await pg.select_option('#modo', 'ritiro')
+            # persone: parte da 0 ed è obbligatorio, senza persone non si va avanti
+            await pg.click('#fm .cta'); await pg.wait_for_timeout(200)
+            assert await pg.is_visible('#ePers'), 'manca l\'errore sulle persone'
+            for _ in range(3): await pg.click('[data-pp="1"]')
             await pg.click('#fm .cta'); await pg.wait_for_timeout(300)
             riep = await pg.text_content('#riep') or ''
             print(f'{nm}: schede={card} vegetariane={veg} foto_rotte={rotte} errori={errs} riepilogo_ok={"Totale" in riep}')
