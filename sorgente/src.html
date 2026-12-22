@@ -115,8 +115,11 @@ nav.side a.vf.on{background:#4F6128;color:#fff}
 .sti{font-size:13px;color:var(--terra-d);font-weight:500;padding-left:4px}
 .stp span{min-width:52px;text-align:center;font-weight:600;font-size:15px}
 .mqi{display:flex;align-items:center;gap:2px;margin:0;font-weight:600;font-size:15px}
-.mqi input{width:46px;border:0;background:none;text-align:right;font:600 16px Jost,sans-serif;color:inherit;-moz-appearance:textfield}
-.mqi input::-webkit-inner-spin-button{display:none}
+.mqi{justify-content:center;gap:4px;min-width:52px;cursor:text}
+.mqi input{box-sizing:content-box;min-width:2ch;height:26px;padding:0 5px;border:1px solid var(--linea);border-radius:6px;background:var(--card);text-align:center;font:600 16px Jost,sans-serif;color:inherit}
+.mqi i{font-style:normal;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err a{color:inherit}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .extra{border:1.5px dashed var(--terra);border-radius:14px;padding:20px 22px;margin:12px 0 8px;background:var(--card)}
 .extra h2{font-size:28px;color:var(--terra-d);border:0;padding:0;margin:0 0 8px}
@@ -234,9 +237,9 @@ input.f::-webkit-date-and-time-value{text-align:left}
 .err{color:#b3261e;font-size:13px;margin-top:4px}
 /* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
 .stp.pers{border-color:var(--linea);background:var(--card)}
-.stp.pers button,.stp.pers span{color:var(--ink)}
+.stp.pers button,.stp.pers input{color:var(--ink)}
 .stp.pers.errato{border-color:#b3261e}
-.stp.pers.errato span{color:#b3261e}
+.stp.pers.errato input{color:#b3261e}
 .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
 .send{display:grid;gap:10px;margin-top:16px}
 .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
@@ -265,10 +268,11 @@ const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // ---- catalogo piatto ----
 const P=[];const SEZ=[];
 const ALL_B=["glutine","latte","uova"];
-const extraAl={Nobile:["frutta a guscio"]};
+const ALL_G=ALL_B.concat("sesamo"); // tutti i gourmet hanno il sesamo
+const extraAl={Genovese:["frutta a guscio"],Nobile:["frutta a guscio"]};
 const bott={t:'Bottoncini classici o gourmet',id:'bottoncini',items:[]};
 bott.items.push({n:'Bottoncini classici',short:'Classici',p:1,u:'pz',step:1,all:ALL_B,desc:'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',foto:'classico'});
-D.gourmet.gusti.forEach(([g,ing])=>bott.items.push({n:'Bottoncini gourmet '+g,short:g,p:D.gourmet.prezzo,u:'pz',step:1,all:ALL_B.concat(extraAl[g]||[]),desc:ing,foto:g.toLowerCase(),veg:['Mediterraneo','Bosco','Nobile','Vesuvio'].includes(g)}));
+D.gourmet.gusti.forEach(([g,ing])=>bott.items.push({n:'Bottoncini gourmet '+g,short:g,p:D.gourmet.prezzo,u:'pz',step:1,all:ALL_G.concat(extraAl[g]||[]),desc:ing,foto:g.toLowerCase(),veg:['Mediterraneo','Bosco','Nobile','Vesuvio'].includes(g)}));
 D.cat.forEach(c=>{
   const s={t:c.c==='Per le festività'?'Occasioni speciali':c.c,id:slug(c.c),groups:[]};
   if(c.c==='Salato')s.groups.push(bott);
@@ -285,7 +289,12 @@ try{const s=JSON.parse(localStorage.getItem('gl-prev')||'{}');qty=s.qty||{};nPer
 const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};
 const menuSel=()=>MENU.filter(m=>mq[m.id]>0);
 const fmtM=(m,q)=>m.tipo==='persona'?q+(q===1?' persona':' persone'):q+(q===1?' pacchetto':' pacchetti');
-const mctrl=(m,lbl)=>{const q=mq[m.id]||0;return q?`<div class="stp"><button data-ma="-" data-mi="${m.id}" aria-label="Togli">−</button>${m.tipo==='persona'?`<label class="mqi"><input type="number" min="1" inputmode="numeric" value="${q}" data-mqi="${m.id}" aria-label="Numero di persone"> pers.</label>`:`<span class="num">${fmtM(m,q)}</span>`}<button data-ma="+" data-mi="${m.id}" aria-label="Aggiungi">+</button></div>`:`<button class="add" data-ma="+" data-mi="${m.id}">${lbl||'Aggiungi'}</button>`};
+// quantità scrivibile: k = "p"+id prodotto o "m"+id menu
+const numQ=q=>q.toLocaleString('it-IT',{useGrouping:false});
+const qin=(k,q,u,kg)=>`<label class="mqi"><input type="text" inputmode="${kg?'decimal':'numeric'}" maxlength="5" autocomplete="off" value="${numQ(q)}" data-q="${k}" style="width:${numQ(q).length}ch" aria-label="Quantità"><i data-qu="${k}">${u}</i></label>`;
+const uniM=(m,q)=>fmtM(m,q).replace(/^\S+ /,'').replace(/person[ae]/,'pers.');
+const uniQ=i=>i.u==='porz'?'porz.':i.u;
+const mctrl=(m,lbl)=>{const q=mq[m.id]||0;return q?`<div class="stp"><button data-ma="-" data-mi="${m.id}" aria-label="Togli">−</button>${qin('m'+m.id,q,uniM(m,q))}<button data-ma="+" data-mi="${m.id}" aria-label="Aggiungi">+</button></div>`:`<button class="add" data-ma="+" data-mi="${m.id}">${lbl||'Aggiungi'}</button>`};
 
 const fmtQ=(i,q)=>i.u==='kg'?q.toLocaleString('it-IT')+' kg':i.u==='porz'?q+(q===1?' porz.':' porz.'):q+' pz';
 const unit=u=>u==='porz'?'porzione':u;
@@ -301,7 +310,7 @@ const stima=(i,q)=>{if(!q||!i.nota)return '';const n=i.nota;let m;
  if(i.u==='kg'&&(m=n.match(/(\d+)\s*g cad/)))return '≈ '+Math.round(q*1000/m[1])+' pezzi';
  if(i.u==='pz'&&(m=n.match(/(\d+)(?:\s*-\s*(\d+))?\s*g/))){const a=+m[1],b=+(m[2]||m[1]),f=g=>g>=1000?(g/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' kg':Math.round(g)+' g';const fa=f(q*a),fb=f(q*b),ua=fa.split(' ')[1];return '≈ '+(a===b?fa:(ua===fb.split(' ')[1]?fa.split(' ')[0]+'–'+fb:fa+'–'+fb))+' in tutto'}
  return ''};
-const ctrl=i=>{const q=qty[i.id]||0;const st=stima(i,q);return q?`<div class="stw"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button><span class="num">${fmtQ(i,q)}</span><button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div>${st?`<small class="sti">${st}</small>`:''}</div>`:`<button class="add" data-a="+" data-i="${i.id}">Aggiungi</button>`};
+const ctrl=i=>{const q=qty[i.id]||0;const st=stima(i,q);return q?`<div class="stw"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button>${qin('p'+i.id,q,uniQ(i),i.u==='kg')}<button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div>${st?`<small class="sti" data-st="${i.id}">${st}</small>`:''}</div>`:`<button class="add" data-a="+" data-i="${i.id}">Aggiungi</button>`};
 const card=i=>`<article class="card${qty[i.id]?' on':''}" id="c${i.id}"${i.veg?' data-veg="1"':''} data-k="${esc(norm(i.n+' '+i.sez+' '+(i.grp||'')+' '+i.desc))}">
  <button class="ph" data-d="${i.id}" ${ph(i)} aria-label="Dettagli ${esc(i.n)}">${phTxt(i)}</button>
  <div class="cb"><button class="nm" data-d="${i.id}">${esc(i.short||i.n)}</button>
@@ -340,19 +349,39 @@ function cartHTML(){
   const ms=menuSel(),r=righe(),m=ms.length;
   let h=`<h2>Il tuo preventivo</h2><div class="lines">`;
   if(!m&&!r.length)h+=`<p class="vuotoc">Non hai ancora aggiunto nulla. Scegli un menu in promozione o aggiungi i prodotti che preferisci.</p>`;
-  ms.forEach(x=>{h+=`<div class="ln"><div><div class="t">${esc(x.lungo)}</div><div class="s num">${eur(x.prezzo)} ${x.tipo==='persona'?'a persona':'il pacchetto'}</div></div><div class="num" style="text-align:right">${eur(mTot(x))}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center">${mctrl(x)}<button class="rm" data-mrm="${x.id}">Rimuovi</button></div></div>`});
+  ms.forEach(x=>{h+=`<div class="ln"><div><div class="t">${esc(x.lungo)}</div><div class="s num">${eur(x.prezzo)} ${x.tipo==='persona'?'a persona':'il pacchetto'}</div></div><div class="num" style="text-align:right" data-lt="m${x.id}">${eur(mTot(x))}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center">${mctrl(x)}<button class="rm" data-mrm="${x.id}">Rimuovi</button></div></div>`});
   let cur='';
-  r.forEach(i=>{if(i.sez!==cur){cur=i.sez}h+=`<div class="ln"><div><div class="t">${esc(i.n)}</div><div class="s num">${eur(i.p)} / ${unit(i.u)}</div></div><div class="num" style="text-align:right">${eur(i.p*qty[i.id])}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button><span class="num">${fmtQ(i,qty[i.id])}</span><button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div><button class="rm" data-rm="${i.id}">Rimuovi</button></div></div>`});
-  h+=`</div><div class="tot"><span>Totale indicativo</span><b class="num">${eur(tot())}</b></div><p class="iva">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p><button class="cta" data-go ${tot()>0?'':'disabled'}>Avanti: i tuoi dati</button>${m||r.length?'<button class="azz" id="azz">Azzera preventivo</button>':''}`;
+  r.forEach(i=>{if(i.sez!==cur){cur=i.sez}h+=`<div class="ln"><div><div class="t">${esc(i.n)}</div><div class="s num">${eur(i.p)} / ${unit(i.u)}</div></div><div class="num" style="text-align:right" data-lt="p${i.id}">${eur(i.p*qty[i.id])}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button>${qin('p'+i.id,qty[i.id],uniQ(i),i.u==='kg')}<button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div><button class="rm" data-rm="${i.id}">Rimuovi</button></div></div>`});
+  h+=`</div><div class="tot"><span>Totale indicativo</span><b class="num" data-tot>${eur(tot())}</b></div><p class="iva">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p><button class="cta" data-go ${tot()>0?'':'disabled'}>Avanti: i tuoi dati</button>${m||r.length?'<button class="azz" id="azz">Azzera preventivo</button>':''}`;
   return h;
 }
 function refresh(){
   $('cart').innerHTML=cartHTML();
+  if(cartOpen)$('detC').innerHTML=`<div class="db">${cartHTML()}</div>`;
+  conti();
+}
+function conti(){
   const n=righe().length+menuSel().length,t=tot();
   $('bar').hidden=!n;$('barN').textContent=n+(n===1?' voce':' voci')+' · vedi riepilogo';$('barT').textContent=eur(t);
   NAV.forEach(nv=>{const b=document.querySelector(`[data-b="${nv.id}"]`);const c=nv.id==='promo'?menuSel().length:righe().filter(i=>slug(i.sez==='Occasioni speciali'?'Per le festività':i.sez)===nv.id).length;b.hidden=!c;b.textContent=c});
-  if(cartOpen)$('detC').innerHTML=`<div class="db">${cartHTML()}</div>`;
   save();
+  dispatchEvent(new CustomEvent('gl-voci',{detail:n})); // il sito aggiorna il pulsante in testata
+}
+// quantità scritta a mano: arrotondata al passo (mezzo chilo, pezzo, porzione). Mentre si scrive si
+// aggiornano solo i numeri, senza ridisegnare il carrello: così il cursore e i clic non si perdono
+const leggiQ=(v,passo)=>{const n=parseFloat(v.replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)?null:n<=0?0:Math.min(999,Math.max(passo,Math.round(n/passo)*passo))};
+function scritta(el,fine){
+  const k=el.dataset.q,id=k.slice(1),menu=k[0]==='m',i=menu?MENU.find(x=>x.id===id):P[id],st=menu?mq:qty;
+  const v=leggiQ(el.value,menu?1:i.step);
+  if(fine&&v===0){if(menu){mq[id]=1;mstep(id,-1)}else{delete qty[id];upd(+id)}return}
+  if(v)st[id]=v;
+  const q=st[id]||0;
+  document.querySelectorAll(`[data-q="${k}"]`).forEach(x=>{if(fine||x!==el)x.value=numQ(q);x.style.width=Math.max(1,x.value.length)+'ch'});
+  document.querySelectorAll(`[data-lt="${k}"]`).forEach(x=>x.textContent=eur((menu?i.prezzo:i.p)*q));
+  if(menu)document.querySelectorAll(`[data-qu="${k}"]`).forEach(x=>x.textContent=uniM(i,q));
+  else document.querySelectorAll(`[data-st="${id}"]`).forEach(x=>x.textContent=stima(i,q));
+  document.querySelectorAll('[data-tot]').forEach(x=>x.textContent=eur(tot()));
+  conti();
 }
 function upd(id){const i=P[id];$('f'+id).innerHTML=ctrl(i);$('c'+id).classList.toggle('on',!!qty[id]);if($('det').open&&!cartOpen&&detId===id)$('dq').innerHTML=ctrl(i);refresh()}
 function step(id,s){const i=P[id];qty[id]=Math.max(0,Math.round(((qty[id]||0)+i.step*s)*100)/100);if(!qty[id])delete qty[id];upd(id)}
@@ -379,6 +408,12 @@ function apriCart(){cartOpen=true;$('detC').innerHTML=`<div class="db">${cartHTM
 $('det').addEventListener('close',()=>{cartOpen=false});
 
 // ---- checkout ----
+// preavviso minimo in giorni: la prima data ordinabile è oggi + PREAVVISO
+const PREAVVISO=3;
+const primaData=()=>{const d=new Date();d.setDate(d.getDate()+PREAVVISO);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataOk=()=>!F.data||F.data>=primaData();
+const errData=()=>{const ok=dataOk();$('eData').hidden=ok;$('hData').hidden=!ok;$('data').setAttribute('aria-invalid',!ok);$('eDal').textContent=primaData().split('-').reverse().join('/')};
+const persOk=()=>{if(nPers>0&&$('ePers')){$('ePers').hidden=true;$('np').closest('.stp').classList.remove('errato')}};
 const EV=["Compleanno / festa","Aperitivo / buffet","Pranzo o cena in famiglia","Cerimonia (comunione, battesimo, laurea…)","Evento aziendale","Altro"];
 function step2(){
  const o=(v,a)=>a.map(x=>`<option${F[v]===x?' selected':''}>${esc(x)}</option>`).join('');
@@ -386,8 +421,9 @@ function step2(){
  <form id="fm" novalidate>
  <label for="nome">Nome <span class="req">*</span></label><input class="f" id="nome" value="${esc(F.nome||'')}" autocomplete="given-name"><div class="err" id="eNome" hidden>Scrivi il tuo nome.</div>
  <label for="evento">Tipo di evento <span class="req">*</span></label><select class="f" id="evento"><option value="">Scegli…</option>${o('evento',EV)}</select><div class="err" id="eEv" hidden>Scegli il tipo di evento.</div>
- <label>Numero di persone <span class="req">*</span></label><div class="stp pers" style="width:max-content"><button type="button" data-pp="-1" aria-label="Meno persone">−</button><span class="num" id="np">${nPers}</span><button type="button" data-pp="1" aria-label="Più persone">+</button></div><div class="err" id="ePers" hidden>Indica quante persone saranno all'evento.</div>
- <div class="row"><div><label for="data">Data</label><input class="f" type="date" id="data" value="${esc(F.data||'')}"></div><div><label for="ora">Ora</label><input class="f" type="time" id="ora" value="${esc(F.ora||'')}"></div></div>
+ <label>Numero di persone <span class="req">*</span></label><div class="stp pers" style="width:max-content"><button type="button" data-pp="-1" aria-label="Meno persone">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="np" value="${nPers}" style="width:3ch" aria-label="Numero di persone"></label><button type="button" data-pp="1" aria-label="Più persone">+</button></div><div class="err" id="ePers" hidden>Indica quante persone saranno all'evento.</div>
+ <div class="row"><div><label for="data">Data</label><input class="f" type="date" id="data" min="${primaData()}" value="${esc(F.data||'')}" aria-describedby="hData eData"></div><div><label for="ora">Ora</label><input class="f" type="time" id="ora" value="${esc(F.ora||'')}"></div></div>
+ <div class="hint" id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo.</div><div class="err" id="eData" role="alert" hidden>Servono almeno ${PREAVVISO} giorni di preavviso: scegli una data dal <span id="eDal"></span> in poi. Per richieste più urgenti <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">contattaci su WhatsApp</a>.</div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
  <label for="int">Intolleranze o allergie</label><input class="f" id="int" value="${esc(F.int||'')}" placeholder="Es. 2 persone senza lattosio">
@@ -395,11 +431,12 @@ function step2(){
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
  const fm=$('fm');
- fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','int','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';save()});
+ fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','int','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();save()});
+ $('data').addEventListener('change',errData);$('np').addEventListener('change',()=>{$('np').value=nPers});
  fm.addEventListener('submit',e=>{e.preventDefault();
-  const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
-  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);$('np').parentElement.classList.toggle('errato',!ok.ePers);
-  if(Object.values(ok).every(Boolean))step3();else fm.querySelector('.err:not([hidden])')?.previousElementSibling?.focus()});
+  const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eData:dataOk(),eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
+  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);errData();$('np').closest('.stp').classList.toggle('errato',!ok.ePers);
+  if(Object.values(ok).every(Boolean))step3();else $({eNome:'nome',eEv:'evento',ePers:'np',eData:'data',eModo:'modo',eInd:'ind'}[Object.keys(ok).find(k=>!ok[k])]).focus()});
 }
 function msg(){
  const ms=menuSel(),m=ms.length;let t='Ciao GustoLab Catering! Vi scrivo per una richiesta di preventivo.\n\n';
@@ -431,12 +468,15 @@ document.addEventListener('click',e=>{
  else if(d.ma){mstep(d.mi,d.ma==='+'?1:-1)}
  else if(d.mrm){mq[d.mrm]=1;mstep(d.mrm,-1)}
  else if(d.rm){delete qty[d.rm];upd(+d.rm)}
- else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').textContent=nPers;if(nPers>0&&$('ePers')){$('ePers').hidden=true;$('np').parentElement.classList.remove('errato')}refresh()}
+ else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').value=nPers;persOk();refresh()}
  else if(d.close!==undefined){b.closest('dialog').close()}
  else if(d.go!==undefined){if($('det').open)$('det').close();step2()}
  else if(b.id==='azz'){if(!azzOk){azzOk=true;b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{azzOk=false},3000)}else{qty={};mq={};nPers=0;F={};azzOk=false;P.forEach(i=>{$('f'+i.id).innerHTML=ctrl(i);$('c'+i.id).classList.remove('on')});MENU.forEach(m=>{$('fm'+m.id).innerHTML=mctrl(m);$('m'+m.id).classList.remove('on')});refresh()}}
 });
-document.addEventListener('change',e=>{const i=e.target.closest('[data-mqi]');if(!i)return;const id=i.dataset.mqi;const v=Math.max(0,Math.round(+i.value||0));mq[id]=v;mstep(id,0)});
+document.addEventListener('input',e=>{if(e.target.dataset?.q)scritta(e.target,false)});
+document.addEventListener('change',e=>{if(e.target.dataset?.q)scritta(e.target,true)});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.q||e.target.id==='np')e.target.select()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.q)e.target.blur()});
 const fabT=v=>{$('fabm').hidden=!v;$('fab').setAttribute('aria-expanded',v)};
 $('fab').onclick=e=>{e.stopPropagation();fabT($('fabm').hidden)};
 document.addEventListener('click',e=>{if(!e.target.closest('#fabw'))fabT(false)});
