@@ -453,7 +453,7 @@ function step2(){
  <div class="hint" id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo.</div><div class="err" id="eData" role="alert" hidden>Servono almeno ${PREAVVISO} giorni di preavviso: scegli una data dal <span id="eDal"></span> in poi. Per richieste più urgenti <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">contattaci su WhatsApp</a>.</div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
- <label for="int">Intolleranze o allergie</label><input class="f" id="int" value="${esc(F.int||'')}" placeholder="Es. 2 persone senza lattosio">
+ <label for="int">Qualcuno ha intolleranze o allergie?</label><input class="f" id="int" value="${esc(F.int||'')}" placeholder="Es. 2 persone senza lattosio" aria-describedby="hInt"><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Non abbiamo una cucina separata, quindi non possiamo cucinare per chi è celiaco.</div>
  <label for="note">Note o richieste particolari</label><textarea class="f" id="note">${esc(F.note||'')}</textarea>
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
@@ -473,7 +473,7 @@ function msg(){
  t+=F.modo==='ritiro'?'Ritiro in sede\n':F.modo==='definire'?'Ritiro o consegna: ancora da definire\n':'Consegna a domicilio: '+F.ind+'\n';
  const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)})}
  t+='\nTotale indicativo: '+eur(tot())+' (IVA incl.)';
- if(F.int)t+='\nIntolleranze/allergie: '+F.int;if(F.note?.trim())t+='\nNote: '+F.note.trim();return t}
+ if(F.int?.trim())t+='\nMenu a parte da definire per intolleranze o allergie: '+F.int.trim();if(F.soloVeg)t+='\nSolo piatti vegetariani';if(F.note?.trim())t+='\nNote: '+F.note.trim();return t}
 function step3(){const t=msg();
  $('chkC').innerHTML=`<div class="steps"><span>1 · Prodotti</span>›<span>2 · I tuoi dati</span>›<span class="on">3 · Invio</span></div><h2 style="font-size:32px">Riepilogo</h2><p style="color:var(--muted);margin:4px 0 12px">Controlla il riepilogo e invialo a GustoLab Catering: ti rispondiamo noi per confermare.</p>
  <div class="riep" id="riep"></div>
