@@ -292,7 +292,7 @@ D.cat.forEach(c=>{
   SEZ.push(s);
 });
 SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i.grp=g.t;P.push(i)})));
-const MENU=[];D.menu.forEach(g=>g.menu.forEach(m=>MENU.push({...m,gruppo:g.gruppo,lungo:g.menu.length>1?g.gruppo+' '+m.nome:g.gruppo})));
+const MENU=[];D.menu.forEach(g=>g.menu.forEach(m=>MENU.push({...m,gruppo:g.gruppo,lungo:m.lungo||(g.menu.length>1?g.gruppo+' '+m.nome:g.gruppo)})));
 
 // ---- stato (salvato nel browser) ----
 let qty={},mq={},nPers=0,F={},vegOn=false;
