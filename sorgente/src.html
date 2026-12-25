@@ -242,6 +242,15 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 input.f,select.f,textarea.f{width:100%;height:46px;border:1px solid var(--linea);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
 textarea.f{height:80px;padding:10px 12px}
 #fm .lab{font-size:14px;font-weight:500;margin:12px 0 4px}
+/* intolleranze: chiuse, aperte solo se già segnalate */
+.intol{margin-top:18px;border:1px solid var(--linea);border-radius:10px;background:var(--bg)}
+.intol summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+.intol summary::-webkit-details-marker{display:none}
+.intol summary svg{flex:none;color:var(--terra-d);transition:transform .15s}
+.intol[open] summary svg{transform:rotate(180deg)}
+.intol .quante{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
+.intol .dentro{padding:0 12px 14px}.intol .dentro .hint{margin-top:0}
+.intol input.f{background:var(--card)}
 .scelte{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .scelte .chip{min-height:44px;padding:8px 16px;border:1px solid var(--linea);border-radius:22px;background:var(--card);color:var(--ink);font:400 16px Jost,sans-serif;cursor:pointer}
 .scelte .chip[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff}
@@ -462,7 +471,8 @@ function intDis(){
  const c=(k,t,on)=>`<button type="button" class="chip" data-al="${esc(k)}" aria-pressed="${on}">${esc(t)}</button>`;
  if(!$('intC').children.length)$('intC').innerHTML=[...INT,...F.al.filter(a=>!INT.includes(a))].map(a=>c(a,intCap(a),false)).join('')+c('+','Altro',false).replace('data-al','aria-controls="bAltro" data-al');
  $('intC').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al==='+'?altroOn:F.al.includes(b.dataset.al)));
- $('bAltro').hidden=!altroOn;$('bQuanti').hidden=!F.al.length&&!F.altro.length;$('ni').value=F.alN}
+ $('bAltro').hidden=!altroOn;$('bQuanti').hidden=!F.al.length&&!F.altro.length;$('ni').value=F.alN;intConta()}
+const intConta=()=>{const q=F.al.length+F.altro.length;$('nInt').textContent=q?`${q} ${q===1?'segnalata':'segnalate'}`:''};
 function intTocca(a){
  if(a==='+'){altroOn=!altroOn;if(!altroOn){F.altro=[];$('altro').value=''}}
  else F.al=F.al.includes(a)?F.al.filter(x=>x!==a):[...F.al,a];
@@ -479,17 +489,17 @@ function step2(){
  <div class="hint" id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo.</div><div class="err" id="eData" role="alert" hidden>Servono almeno ${PREAVVISO} giorni di preavviso: scegli una data dal <span id="eDal"></span> in poi. Per richieste più urgenti <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">contattaci su WhatsApp</a>.</div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
- <div class="lab" id="lInt">Qualcuno ha intolleranze o allergie?</div><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
+ <details class="intol" id="dInt"${F.al.length||F.altro.length?' open':''}><summary><span id="lInt">Qualcuno ha intolleranze o allergie?</span><span class="quante" id="nInt"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="dentro"><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
  <div class="scelte" id="intC" role="group" aria-labelledby="lInt" aria-describedby="hInt"></div>
- <div id="bAltro" hidden><label for="altro">Quali altre?</label><input class="f" id="altro" value="${esc((F.altro||[]).join(', '))}" placeholder="Es. noci, arachidi" autocomplete="off"></div>
- <div id="bQuanti" hidden><div class="lab" id="lQuanti">Quante persone hanno intolleranze?</div><div class="stp pers" role="group" aria-labelledby="lQuanti" style="width:max-content"><button type="button" data-pi="-1" aria-label="Meno persone con intolleranze">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="ni" value="${+F.alN||0}" style="width:3ch" aria-labelledby="lQuanti"></label><button type="button" data-pi="1" aria-label="Più persone con intolleranze">+</button></div></div>
- <div class="hint" style="margin-top:10px">Le nostre preparazioni non sono adatte in caso di celiachia.</div>
+ <div id="bAltro" hidden><label for="altro">Dicci di cosa si tratta</label><input class="f" id="altro" value="${esc((F.altro||[]).join(', '))}" placeholder="Es. noci, arachidi" autocomplete="off"></div>
+ <div id="bQuanti" hidden><div class="lab" id="lQuanti">Quante persone hanno intolleranze?</div><div class="stp pers" role="group" aria-labelledby="lQuanti" style="width:max-content"><button type="button" data-pi="-1" aria-label="Meno persone con intolleranze">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="ni" value="${+F.alN||0}" style="width:3ch" aria-labelledby="lQuanti"></label><button type="button" data-pi="1" aria-label="Più persone con intolleranze">+</button></div></div></div></details>
+ <div class="hint">Le nostre preparazioni non sono adatte in caso di celiachia.</div>
  <label for="note">Note o richieste particolari</label><textarea class="f" id="note">${esc(F.note||'')}</textarea>
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
  const fm=$('fm');intDis();
  fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
-  F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length});
+  F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length;intConta()});
  $('data').addEventListener('change',errData);$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
  fm.addEventListener('submit',e=>{e.preventDefault();intMax();
   const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eData:dataOk(),eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
