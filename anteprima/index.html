@@ -426,6 +426,8 @@ function scritta(el,fine){
   document.querySelectorAll('[data-tot]').forEach(x=>x.textContent=eur(tot()));
   conti();
 }
+// piccolo rimbalzo della quantità con il "+": uguale a rimbalzo() in src/lib/volo.ts del sito
+function rimbalzo(k){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return;document.querySelectorAll(`[data-q="${k}"]`).forEach(x=>x.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.35},{transform:'scale(.94)',offset:.7},{transform:'scale(1)'}],{duration:340,easing:'ease-out'}))}
 function upd(id){const i=P[id];$('f'+id).innerHTML=ctrl(i);$('c'+id).classList.toggle('on',!!qty[id]);if($('det').open&&!cartOpen&&detId===id)$('dq').innerHTML=ctrl(i);refresh()}
 function step(id,s){const i=P[id];qty[id]=Math.max(0,Math.round(((qty[id]||0)+i.step*s)*100)/100);if(!qty[id])delete qty[id];upd(id)}
 function mstep(id,d){const m=MENU.find(x=>x.id===id);const q=mq[id]||0;if(d)mq[id]=d>0?(q?q+1:(m.tipo==='persona'?Math.max(MINP,nPers):1)):m.tipo==='persona'&&q<=MINP?0:Math.max(0,q-1);if(!mq[id])delete mq[id];$('fm'+id).innerHTML=mctrl(m);$('m'+id).classList.toggle('on',!!mq[id]);if($('det').open&&!cartOpen&&detId===null&&$('mq'))$('mq').innerHTML=mctrl(m,'Aggiungi questo menu');refresh()}
@@ -537,10 +539,10 @@ document.addEventListener('click',e=>{
  if(d.n&&vegOn){vegOn=false;filtra();spy()}
  if(d.gd){apriGusti(d.gd);return}
  if(d.gx!==undefined){$('gsd').close();return}
- if(d.a){step(+d.i,d.a==='+'?1:-1)}
+ if(d.a){step(+d.i,d.a==='+'?1:-1);if(d.a==='+')rimbalzo('p'+d.i)}
  else if(d.d!==undefined){apri(+d.d)}
  else if(d.m){apriMenu(d.m)}
- else if(d.ma){mstep(d.mi,d.ma==='+'?1:-1)}
+ else if(d.ma){mstep(d.mi,d.ma==='+'?1:-1);if(d.ma==='+')rimbalzo('m'+d.mi)}
  else if(d.mrm){mq[d.mrm]=1;mstep(d.mrm,-1)}
  else if(d.rm){delete qty[d.rm];upd(+d.rm)}
  else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').value=nPers;persOk();if($('ni'))intMax();refresh()}
