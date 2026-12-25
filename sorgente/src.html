@@ -326,6 +326,8 @@ function apriGusti(k){const s=gusti(k),b=TR.base;
 function gusto(el){const k=el.dataset.gs;F.gusti={...F.gusti,[k]:[...document.querySelectorAll('#gsd [data-gs]:checked')].map(x=>x.value)};
  document.querySelectorAll(`[data-gd="${k}"]`).forEach(x=>x.textContent=dettoG(k));save()}
 const menuSel=()=>MENU.filter(m=>mq[m.id]>0);
+const MINP=10; // persone, minimo dei menu a persona: uguale a MINIMO in Carrello.astro del sito
+const minTxt=(m,q)=>m.tipo==='persona'&&q===MINP?' · minimo '+MINP+' persone':'';
 const fmtM=(m,q)=>m.tipo==='persona'?q+(q===1?' persona':' persone'):q+(q===1?' pacchetto':' pacchetti');
 // quantità scrivibile: k = "p"+id prodotto o "m"+id menu
 const numQ=q=>q.toLocaleString('it-IT',{useGrouping:false});
@@ -387,7 +389,7 @@ function cartHTML(){
   const ms=menuSel(),r=righe(),m=ms.length;
   let h=`<h2>Il tuo preventivo</h2><div class="lines">`;
   if(!m&&!r.length)h+=`<p class="vuotoc">Non hai ancora aggiunto nulla. Scegli un menu in promozione o aggiungi i prodotti che preferisci.</p>`;
-  ms.forEach(x=>{h+=`<div class="ln"><div><div class="t">${esc(x.lungo)}</div><div class="s num">${eur(x.prezzo)} ${x.tipo==='persona'?'a persona':'il pacchetto'}</div></div><div class="num" style="text-align:right" data-lt="m${x.id}">${eur(mTot(x))}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center">${mctrl(x)}<button class="rm" data-mrm="${x.id}">Rimuovi</button></div></div>`});
+  ms.forEach(x=>{h+=`<div class="ln"><div><div class="t">${esc(x.lungo)}</div><div class="s num">${eur(x.prezzo)} ${x.tipo==='persona'?'a persona':'il pacchetto'}<span data-min="${x.id}">${minTxt(x,mq[x.id])}</span></div></div><div class="num" style="text-align:right" data-lt="m${x.id}">${eur(mTot(x))}</div><div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center">${mctrl(x)}<button class="rm" data-mrm="${x.id}">Rimuovi</button></div></div>`});
   let cur='';
   r.forEach(i=>{if(i.sez!==cur){cur=i.sez}h+=`<div class="ln"><div><div class="t">${esc(i.n)}</div><div class="s num">${eur(i.p)} / ${unit(i.u)}</div></div><div class="num" style="text-align:right" data-lt="p${i.id}">${eur(i.p*qty[i.id])}</div>${gustiHTML('p'+i.id)}<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button>${qin('p'+i.id,qty[i.id],uniQ(i),i.u==='kg')}<button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div><button class="rm" data-rm="${i.id}">Rimuovi</button></div></div>`});
   h+=`</div><div class="tot"><span>Totale indicativo</span><b class="num" data-tot>${eur(tot())}</b></div><p class="iva">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p><button class="cta" data-go ${tot()>0?'':'disabled'}>Avanti: i tuoi dati</button>${m||r.length?'<button class="azz" id="azz">Azzera preventivo</button>':''}`;
@@ -410,12 +412,13 @@ function conti(){
 const leggiQ=(v,passo)=>{const n=parseFloat(v.replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)?null:n<=0?0:Math.min(999,Math.max(passo,Math.round(n/passo)*passo))};
 function scritta(el,fine){
   const k=el.dataset.q,id=k.slice(1),menu=k[0]==='m',i=menu?MENU.find(x=>x.id===id):P[id],st=menu?mq:qty;
-  const v=leggiQ(el.value,menu?1:i.step);
+  const v=leggiQ(el.value,menu?1:i.step),pm=fine&&menu&&i.tipo==='persona'?MINP:0;
   if(fine&&v===0){if(menu){mq[id]=1;mstep(id,-1)}else{delete qty[id];upd(+id)}return}
-  if(v)st[id]=v;
+  if(v)st[id]=Math.max(v,pm);
   const q=st[id]||0;
   document.querySelectorAll(`[data-q="${k}"]`).forEach(x=>{if(fine||x!==el)x.value=numQ(q);x.style.width=Math.max(1,x.value.length)+'ch'});
   document.querySelectorAll(`[data-lt="${k}"]`).forEach(x=>x.textContent=eur((menu?i.prezzo:i.p)*q));
+  if(menu)document.querySelectorAll(`[data-min="${id}"]`).forEach(x=>x.textContent=minTxt(i,q));
   if(menu)document.querySelectorAll(`[data-qu="${k}"]`).forEach(x=>x.textContent=uniM(i,q));
   else document.querySelectorAll(`[data-st="${id}"]`).forEach(x=>x.textContent=stima(i,q));
   document.querySelectorAll('[data-tot]').forEach(x=>x.textContent=eur(tot()));
@@ -423,7 +426,7 @@ function scritta(el,fine){
 }
 function upd(id){const i=P[id];$('f'+id).innerHTML=ctrl(i);$('c'+id).classList.toggle('on',!!qty[id]);if($('det').open&&!cartOpen&&detId===id)$('dq').innerHTML=ctrl(i);refresh()}
 function step(id,s){const i=P[id];qty[id]=Math.max(0,Math.round(((qty[id]||0)+i.step*s)*100)/100);if(!qty[id])delete qty[id];upd(id)}
-function mstep(id,d){const m=MENU.find(x=>x.id===id);const q=mq[id]||0;if(d)mq[id]=d>0?(q?q+1:(m.tipo==='persona'?(nPers||1):1)):Math.max(0,q-1);if(!mq[id])delete mq[id];$('fm'+id).innerHTML=mctrl(m);$('m'+id).classList.toggle('on',!!mq[id]);if($('det').open&&!cartOpen&&detId===null&&$('mq'))$('mq').innerHTML=mctrl(m,'Aggiungi questo menu');refresh()}
+function mstep(id,d){const m=MENU.find(x=>x.id===id);const q=mq[id]||0;if(d)mq[id]=d>0?(q?q+1:(m.tipo==='persona'?Math.max(MINP,nPers):1)):m.tipo==='persona'&&q<=MINP?0:Math.max(0,q-1);if(!mq[id])delete mq[id];$('fm'+id).innerHTML=mctrl(m);$('m'+id).classList.toggle('on',!!mq[id]);if($('det').open&&!cartOpen&&detId===null&&$('mq'))$('mq').innerHTML=mctrl(m,'Aggiungi questo menu');refresh()}
 
 // ---- dettaglio ----
 let detId=null,cartOpen=false;
@@ -509,7 +512,7 @@ function step2(){
 function msg(){
  const ms=menuSel(),m=ms.length;let t='Ciao GustoLab Catering! Vi scrivo per una richiesta di preventivo.\n\n';
  t+='Nome: '+F.nome+'\nPersone: '+nPers+'\nEvento: '+F.evento+'\n';
- if(m){t+=(m>1?'Menu selezionati:':'Menu selezionato:')+'\n';ms.forEach(x=>t+='• '+x.lungo+': '+fmtM(x,mq[x.id])+' = '+eur(mTot(x))+' ('+eur(x.prezzo)+(x.tipo==='persona'?' a persona':' a pacchetto')+')\n')}
+ if(m){t+=(m>1?'Menu selezionati:':'Menu selezionato:')+'\n';ms.forEach(x=>t+='• '+x.lungo+': '+fmtM(x,mq[x.id])+(x.tipo==='persona'&&mq[x.id]===MINP&&nPers<MINP?' (il minimo, saremo in '+nPers+')':'')+' = '+eur(mTot(x))+' ('+eur(x.prezzo)+(x.tipo==='persona'?' a persona':' a pacchetto')+')\n')}
  if(F.data)t+='Data: '+F.data.split('-').reverse().join('/')+(F.ora?' alle '+F.ora:'')+'\n';
  t+=F.modo==='ritiro'?'Ritiro in sede\n':F.modo==='definire'?'Ritiro o consegna: ancora da definire\n':'Consegna a domicilio: '+F.ind+'\n';
  const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)})}
