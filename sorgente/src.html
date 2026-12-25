@@ -297,7 +297,7 @@ const ALL_G=ALL_B.concat("sesamo"); // tutti i gourmet hanno il sesamo
 const extraAl={Genovese:["frutta a guscio"],Nobile:["frutta a guscio"]};
 const bott={t:'Bottoncini classici o gourmet',id:'bottoncini',items:[]};
 bott.items.push({n:'Bottoncini classici',short:'Classici',p:1,u:'pz',step:1,all:ALL_B,desc:'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',foto:'classico'});
-D.gourmet.gusti.forEach(([g,ing])=>bott.items.push({n:'Bottoncini gourmet '+g,short:g,p:D.gourmet.prezzo,u:'pz',step:1,all:ALL_G.concat(extraAl[g]||[]),desc:ing,foto:g.toLowerCase(),veg:['Mediterraneo','Bosco','Nobile','Vesuvio'].includes(g)}));
+D.gourmet.gusti.forEach(([g,ing])=>bott.items.push({n:'Bottoncini gourmet '+g,short:g,p:D.gourmet.prezzo,u:'pz',step:1,all:ALL_G.concat(extraAl[g]||[]),desc:ing.replace(/\.?$/,'. ')+D.gourmet.pane,foto:g.toLowerCase(),veg:['Mediterraneo','Bosco','Nobile','Vesuvio'].includes(g)}));
 D.cat.forEach(c=>{
   const s={t:c.c==='Per le festività'?'Occasioni speciali':c.c,id:slug(c.c),groups:[]};
   if(c.c==='Salato')s.groups.push(bott);
