@@ -241,6 +241,10 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 .req{color:var(--terra)}
 input.f,select.f,textarea.f{width:100%;height:46px;border:1px solid var(--linea);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
 textarea.f{height:80px;padding:10px 12px}
+#fm .lab{font-size:14px;font-weight:500;margin:12px 0 4px}
+.scelte{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.scelte .chip{min-height:44px;padding:8px 16px;border:1px solid var(--linea);border-radius:22px;background:var(--card);color:var(--ink);font:400 16px Jost,sans-serif;cursor:pointer}
+.scelte .chip[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 /* Data e ora: su iPhone i campi data/ora hanno una larghezza minima propria e finivano attaccati o sovrapposti */
 .row>div{min-width:0}
@@ -440,7 +444,31 @@ const dataOk=()=>!F.data||F.data>=primaData();
 const errData=()=>{const ok=dataOk();$('eData').hidden=ok;$('hData').hidden=!ok;$('data').setAttribute('aria-invalid',!ok);$('eDal').textContent=primaData().split('-').reverse().join('/')};
 const persOk=()=>{if(nPers>0&&$('ePers')){$('ePers').hidden=true;$('np').closest('.stp').classList.remove('errato')}};
 const EV=["Compleanno / festa","Aperitivo / buffet","Pranzo o cena in famiglia","Cerimonia (comunione, battesimo, laurea…)","Evento aziendale","Altro"];
+// Intolleranze a scelta multipla: stesse voci e stessi campi della finestra "Partiamo dal tuo evento" del sito
+// (ALLERGENI in site.js, senza glutine). F.al = scelte, F.altro = scritte a mano, F.alN = per quante persone;
+// F.int è il testo della richiesta e deve restare uguale a testoAllergeni in src/lib/evento.ts del sito.
+const INT=['latte','uova','pesce','crostacei','sedano','soia','sesamo','senape','solfiti'];
+const intN=a=>a==='latte'?'latte e lattosio':a,intCap=a=>intN(a)[0].toUpperCase()+intN(a).slice(1);
+let altroOn=false;
+const intTesto=()=>{const v=[...(F.al||[]).map(intN),...(F.altro||[])].join(', ');return v&&F.alN?`${v} (${F.alN} ${F.alN===1?'persona':'persone'})`:v};
+function intInizio(){
+ F.al=(F.al||[]).filter(a=>a!=='glutine');F.altro=F.altro||[];F.alN=+F.alN||0;
+ // testo scritto a mano nella versione precedente: non si perde, passa in "Altro"
+ if(F.int?.trim()&&F.int!==intTesto()){F.al=[];F.altro=[F.int.trim()];F.alN=0}
+ altroOn=F.altro.length>0;intSalva()}
+function intSalva(){if(!F.al.length&&!F.altro.length)F.alN=0;F.int=intTesto();save()}
+const intMax=()=>{F.alN=Math.min(F.alN||0,nPers||999);if($('ni'))$('ni').value=F.alN;intSalva()};
+function intDis(){
+ const c=(k,t,on)=>`<button type="button" class="chip" data-al="${esc(k)}" aria-pressed="${on}">${esc(t)}</button>`;
+ if(!$('intC').children.length)$('intC').innerHTML=[...INT,...F.al.filter(a=>!INT.includes(a))].map(a=>c(a,intCap(a),false)).join('')+c('+','Altro',false).replace('data-al','aria-controls="bAltro" data-al');
+ $('intC').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al==='+'?altroOn:F.al.includes(b.dataset.al)));
+ $('bAltro').hidden=!altroOn;$('bQuanti').hidden=!F.al.length&&!F.altro.length;$('ni').value=F.alN}
+function intTocca(a){
+ if(a==='+'){altroOn=!altroOn;if(!altroOn){F.altro=[];$('altro').value=''}}
+ else F.al=F.al.includes(a)?F.al.filter(x=>x!==a):[...F.al,a];
+ intSalva();intDis();if(a==='+'&&altroOn)$('altro').focus()}
 function step2(){
+ intInizio();
  const o=(v,a)=>a.map(x=>`<option${F[v]===x?' selected':''}>${esc(x)}</option>`).join('');
  $('chkC').innerHTML=`<div class="steps"><span>1 · Prodotti</span>›<span class="on">2 · I tuoi dati</span>›<span>3 · Invio</span></div><h2 style="font-size:32px">I tuoi dati</h2><p style="color:var(--muted);margin:4px 0 0">Fornisci alcuni dettagli sul tuo evento per preparare tutto al meglio.</p>
  <form id="fm" novalidate>
@@ -451,14 +479,19 @@ function step2(){
  <div class="hint" id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo.</div><div class="err" id="eData" role="alert" hidden>Servono almeno ${PREAVVISO} giorni di preavviso: scegli una data dal <span id="eDal"></span> in poi. Per richieste più urgenti <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">contattaci su WhatsApp</a>.</div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
- <label for="int">Qualcuno ha intolleranze o allergie?</label><input class="f" id="int" value="${esc(F.int||'')}" placeholder="Es. 2 persone senza lattosio" aria-describedby="hInt"><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Le nostre preparazioni non sono adatte in caso di celiachia.</div>
+ <div class="lab" id="lInt">Qualcuno ha intolleranze o allergie?</div><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
+ <div class="scelte" id="intC" role="group" aria-labelledby="lInt" aria-describedby="hInt"></div>
+ <div id="bAltro" hidden><label for="altro">Quali altre?</label><input class="f" id="altro" value="${esc((F.altro||[]).join(', '))}" placeholder="Es. noci, arachidi" autocomplete="off"></div>
+ <div id="bQuanti" hidden><div class="lab" id="lQuanti">Quante persone hanno intolleranze?</div><div class="stp pers" role="group" aria-labelledby="lQuanti" style="width:max-content"><button type="button" data-pi="-1" aria-label="Meno persone con intolleranze">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="ni" value="${+F.alN||0}" style="width:3ch" aria-labelledby="lQuanti"></label><button type="button" data-pi="1" aria-label="Più persone con intolleranze">+</button></div></div>
+ <div class="hint" style="margin-top:10px">Le nostre preparazioni non sono adatte in caso di celiachia.</div>
  <label for="note">Note o richieste particolari</label><textarea class="f" id="note">${esc(F.note||'')}</textarea>
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
- const fm=$('fm');
- fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','int','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();save()});
- $('data').addEventListener('change',errData);$('np').addEventListener('change',()=>{$('np').value=nPers});
- fm.addEventListener('submit',e=>{e.preventDefault();
+ const fm=$('fm');intDis();
+ fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
+  F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length});
+ $('data').addEventListener('change',errData);$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
+ fm.addEventListener('submit',e=>{e.preventDefault();intMax();
   const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eData:dataOk(),eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
   Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);errData();$('np').closest('.stp').classList.toggle('errato',!ok.ePers);
   if(Object.values(ok).every(Boolean))step3();else $({eNome:'nome',eEv:'evento',ePers:'np',eData:'data',eModo:'modo',eInd:'ind'}[Object.keys(ok).find(k=>!ok[k])]).focus()});
@@ -495,7 +528,9 @@ document.addEventListener('click',e=>{
  else if(d.ma){mstep(d.mi,d.ma==='+'?1:-1)}
  else if(d.mrm){mq[d.mrm]=1;mstep(d.mrm,-1)}
  else if(d.rm){delete qty[d.rm];upd(+d.rm)}
- else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').value=nPers;persOk();refresh()}
+ else if(d.pp){nPers=Math.max(0,nPers+ +d.pp);if($('np'))$('np').value=nPers;persOk();if($('ni'))intMax();refresh()}
+ else if(d.al)intTocca(d.al)
+ else if(d.pi){F.alN=Math.max(0,(F.alN||0)+ +d.pi);intMax()}
  else if(d.close!==undefined){b.closest('dialog').close()}
  else if(d.go!==undefined){if($('det').open)$('det').close();step2()}
  else if(b.id==='azz'){if(!azzOk){azzOk=true;b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{azzOk=false},3000)}else{qty={};mq={};nPers=0;F={};azzOk=false;P.forEach(i=>{$('f'+i.id).innerHTML=ctrl(i);$('c'+i.id).classList.remove('on')});MENU.forEach(m=>{$('fm'+m.id).innerHTML=mctrl(m);$('m'+m.id).classList.remove('on')});refresh()}}
@@ -503,7 +538,7 @@ document.addEventListener('click',e=>{
 $('gsd').addEventListener('click',e=>{if(e.target===$('gsd'))$('gsd').close()}); // tocco fuori dal riquadro
 document.addEventListener('input',e=>{if(e.target.dataset?.q)scritta(e.target,false)});
 document.addEventListener('change',e=>{if(e.target.dataset?.q)scritta(e.target,true);if(e.target.dataset?.gs)gusto(e.target)});
-document.addEventListener('focusin',e=>{if(e.target.dataset?.q||e.target.id==='np')e.target.select()});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.q||e.target.id==='np'||e.target.id==='ni')e.target.select()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.q)e.target.blur()});
 const fabT=v=>{$('fabm').hidden=!v;$('fab').setAttribute('aria-expanded',v)};
 $('fab').onclick=e=>{e.stopPropagation();fabT($('fabm').hidden)};
