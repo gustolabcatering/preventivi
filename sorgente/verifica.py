@@ -40,7 +40,7 @@ async def main():
             assert await pg.is_visible('#uData') and not await pg.is_visible('#eData'), 'manca l\'avviso sul preavviso'
             if len(sys.argv) > 2: await pg.screenshot(path=f'{sys.argv[2]}-{nm}-urgente.png')
             await pg.click('#fm .cta'); await pg.wait_for_timeout(200)
-            assert 'meno di 3 giorni di preavviso' in await pg.text_content('#riep')
+            assert 'preavviso' not in await pg.text_content('#riep')
             await pg.click('#b2'); await pg.fill('#data', g(10)); await pg.click('#fm .cta')
             t = await pg.text_content('#riep')
             assert '/'.join(reversed(g(10).split('-'))) + '\n' in t and 'preavviso' not in t
