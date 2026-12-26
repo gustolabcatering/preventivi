@@ -309,8 +309,8 @@ SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i
 // id = 1000 + posizione del gusto × 10 + posizione del pane: uguale a CARRELLO.pani in src/lib/site.js del sito.
 {const basi=D.gourmet.gusti.map(([g])=>P.find(x=>x.n==='Bottoncini gourmet '+g));
  basi.forEach((b,a)=>(D.gourmet.pani||[]).forEach(([k,,d],c)=>{const id=1000+a*10+c;P[id]={...b,id,n:b.n+', pane '+d,ord:b.id+(c+1)/10}}))}
-// Tramezzini e Tramezzini mignon con il pane scelto: id = 2000 + formato × 10 + pane (come nel sito)
-['Tramezzini','Tramezzini mignon'].forEach((n,a)=>{const b=P.find(x=>x&&x.n===n);if(b)(D.tramezzini.pani||[]).forEach(([k,,d],c)=>{const id=2000+a*10+c;P[id]={...b,id,n:n+', pane '+d,ord:b.id+(c+1)/10}})});
+// Tramezzini e mignon: ogni gusto con il suo pane è un prodotto a sé, come i gourmet. id = 2000 + formato × 100 + gusto × 10 + pane (come nel sito); gusto 9 = assortimento misto
+['Tramezzini','Tramezzini mignon'].forEach((n,a)=>{const b=P.find(x=>x&&x.n===n);if(b)[...D.tramezzini.gusti.map((g,t)=>[t,n+' '+g.n[0].toLowerCase()+g.n.slice(1)]),[9,n+', assortimento misto']].forEach(([t,nome])=>(D.tramezzini.pani||[]).forEach(([k,,d],c)=>{const id=2000+a*100+t*10+c;P[id]={...b,id,n:nome+', pane '+d,ord:b.id+(t*10+c+1)/1000}}))});
 const MENU=[];D.menu.forEach(g=>g.menu.forEach(m=>MENU.push({...m,gruppo:g.gruppo,lungo:m.lungo||(g.menu.length>1?g.gruppo+' '+m.nome:g.gruppo)})));
 
 // ---- stato (salvato nel browser) ----
@@ -320,7 +320,7 @@ try{const s=JSON.parse(localStorage.getItem('gl-prev')||'{}');qty=s.qty||{};nPer
 const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};
 // ---- gusti dei tramezzini ---- (scelta salvata in F.gusti: "p"+id prodotto → elenco dei gusti)
 const TR=D.tramezzini;
-const conGusti=k=>!!TR&&/^tramezzini/i.test(P[k.slice(1)].n); // solo i prodotti singoli, non i menu
+const conGusti=k=>!!TR&&P[k.slice(1)].ord===undefined&&/^tramezzini/i.test(P[k.slice(1)].n); // solo i preventivi salvati prima della scelta gusto per gusto
 const gusti=k=>{const s=(F.gusti||{})[k]||[];return TR.gusti.filter(g=>s.includes(g.n)).map(g=>g.n)};
 const dettoG=k=>{const n=gusti(k).length;return n?(n===1?'1 gusto scelto':n+' gusti scelti')+' · Vedi':'Scegli i gusti'};
 const gustiHTML=k=>conGusti(k)?`<button class="gsb" data-gd="${k}">${dettoG(k)}</button>`:'';
