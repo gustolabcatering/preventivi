@@ -304,13 +304,18 @@ D.cat.forEach(c=>{
   c.groups.forEach(g=>s.groups.push({t:g.t,id:g.t?slug(g.t):null,items:g.items.map(i=>({...i,desc:i.desc||''}))}));
   SEZ.push(s);
 });
-SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i.grp=g.t;P.push(i)})));
+SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i.grp=g.t;if(!i.comp)P.push(i)})));
 // Bottoncini gourmet con il pane scelto: un prodotto per ogni coppia gusto + pane, fuori dal catalogo a schede.
 // id = 1000 + posizione del gusto × 10 + posizione del pane: uguale a CARRELLO.pani in src/lib/site.js del sito.
 {const basi=D.gourmet.gusti.map(([g])=>P.find(x=>x.n==='Bottoncini gourmet '+g));
  basi.forEach((b,a)=>(D.gourmet.pani||[]).forEach(([k,,d],c)=>{const id=1000+a*10+c;P[id]={...b,id,n:b.n+', pane '+d,ord:b.id+(c+1)/10}}))}
 // Tramezzini e mignon: ogni gusto con il suo pane è un prodotto a sé, come i gourmet. id = 2000 + formato × 100 + gusto × 10 + pane (come nel sito); gusto 9 = assortimento misto
 ['Tramezzini','Tramezzini mignon'].forEach((n,a)=>{const b=P.find(x=>x&&x.n===n);if(b)[...D.tramezzini.gusti.map((g,t)=>[t,n+' '+g.n[0].toLowerCase()+g.n.slice(1)]),[9,n+', assortimento misto']].forEach(([t,nome])=>(D.tramezzini.pani||[]).forEach(([k,,d],c)=>{const id=2000+a*100+t*10+c;P[id]={...b,id,n:nome+', pane '+d,ord:b.id+(t*10+c+1)/1000}}))});
+// Panettone gastronomico da comporre: un prodotto per ogni combinazione, fuori dalla numerazione degli altri (così i preventivi salvati non cambiano).
+// id = 3000 + gusto in alto × 100 + al centro × 10 + in basso: uguale a CARRELLO.pan in src/lib/site.js e a Carrello.astro del sito
+{const pg=D.panettone,b=SEZ.flatMap(s=>s.groups.flatMap(g=>g.items)).find(i=>i.comp),ord=b?b.id-.5:0;
+ if(pg&&b)pg.gusti.forEach((x,a)=>pg.gusti.forEach((y,c)=>pg.gusti.forEach((z,e)=>{const id=3000+a*100+c*10+e;P[id]={...b,id,ord,comp:undefined,short:b.n,n:b.n+' (dall\'alto: '+[x,y,z].map(g=>g.t.toLowerCase()).join(', ')+')',all:[...new Set(pg.base.concat(x.extra,y.extra,z.extra))]}})));
+ if(b)b.id=3000+pg.classico[0]*100+pg.classico[1]*10+pg.classico[2],b.short=b.n}
 const MENU=[];D.menu.forEach(g=>g.menu.forEach(m=>MENU.push({...m,gruppo:g.gruppo,lungo:m.lungo||(g.menu.length>1?g.gruppo+' '+m.nome:g.gruppo)})));
 
 // ---- stato (salvato nel browser) ----
@@ -433,7 +438,7 @@ function scritta(el,fine){
 }
 // piccolo rimbalzo della quantità con il "+": uguale a rimbalzo() in src/lib/volo.ts del sito
 function rimbalzo(k){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return;document.querySelectorAll(`[data-q="${k}"]`).forEach(x=>x.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.35},{transform:'scale(.94)',offset:.7},{transform:'scale(1)'}],{duration:340,easing:'ease-out'}))}
-function upd(id){const i=P[id];if(i.ord===undefined){$('f'+id).innerHTML=ctrl(i);$('c'+id).classList.toggle('on',!!qty[id])}if($('det').open&&!cartOpen&&detId===id)$('dq').innerHTML=ctrl(i);refresh()}
+function upd(id){const i=P[id];if($('f'+id)){$('f'+id).innerHTML=ctrl(i);$('c'+id).classList.toggle('on',!!qty[id])}if($('det').open&&!cartOpen&&detId===id)$('dq').innerHTML=ctrl(i);refresh()}
 function step(id,s){const i=P[id];qty[id]=Math.max(0,Math.round(((qty[id]||0)+i.step*s)*100)/100);if(!qty[id])delete qty[id];upd(id)}
 function mstep(id,d){const m=MENU.find(x=>x.id===id);const q=mq[id]||0;if(d)mq[id]=d>0?(q?q+1:(m.tipo==='persona'?Math.max(MINP,nPers):1)):m.tipo==='persona'&&q<=MINP?0:Math.max(0,q-1);if(!mq[id])delete mq[id];$('fm'+id).innerHTML=mctrl(m);$('m'+id).classList.toggle('on',!!mq[id]);if($('det').open&&!cartOpen&&detId===null&&$('mq'))$('mq').innerHTML=mctrl(m,'Aggiungi questo menu');refresh()}
 
@@ -555,7 +560,7 @@ document.addEventListener('click',e=>{
  else if(d.pi){F.alN=Math.max(0,(F.alN||0)+ +d.pi);intMax()}
  else if(d.close!==undefined){b.closest('dialog').close()}
  else if(d.go!==undefined){if($('det').open)$('det').close();step2()}
- else if(b.id==='azz'){if(!azzOk){azzOk=true;b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{azzOk=false},3000)}else{qty={};mq={};nPers=0;F={};azzOk=false;P.forEach(i=>{if(i.ord!==undefined)return;$('f'+i.id).innerHTML=ctrl(i);$('c'+i.id).classList.remove('on')});MENU.forEach(m=>{$('fm'+m.id).innerHTML=mctrl(m);$('m'+m.id).classList.remove('on')});refresh()}}
+ else if(b.id==='azz'){if(!azzOk){azzOk=true;b.textContent='Tocca di nuovo per confermare';setTimeout(()=>{azzOk=false},3000)}else{qty={};mq={};nPers=0;F={};azzOk=false;P.forEach(i=>{if(!$('f'+i.id))return;$('f'+i.id).innerHTML=ctrl(i);$('c'+i.id).classList.remove('on')});MENU.forEach(m=>{$('fm'+m.id).innerHTML=mctrl(m);$('m'+m.id).classList.remove('on')});refresh()}}
 });
 $('gsd').addEventListener('click',e=>{if(e.target===$('gsd'))$('gsd').close()}); // tocco fuori dal riquadro
 document.addEventListener('input',e=>{if(e.target.dataset?.q)scritta(e.target,false)});
