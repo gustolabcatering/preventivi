@@ -260,6 +260,9 @@ textarea.f{height:80px;padding:10px 12px}
 input.f[type=date],input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
 input.f::-webkit-date-and-time-value{text-align:left}
 .err{color:#b3261e;font-size:13px;margin-top:4px}
+#fm label.spunta{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-weight:400;font-size:16px;color:var(--ink);cursor:pointer}
+.spunta input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--terra)}
+input.f:disabled{opacity:.5}
 /* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
 .stp.pers{border-color:var(--linea);background:var(--card)}
 .stp.pers button,.stp.pers input{color:var(--ink)}
@@ -463,11 +466,15 @@ function apriCart(){cartOpen=true;$('detC').innerHTML=`<div class="db">${cartHTM
 $('det').addEventListener('close',()=>{cartOpen=false});
 
 // ---- checkout ----
-// preavviso minimo in giorni: la prima data ordinabile è oggi + PREAVVISO
+// Data obbligatoria, oppure "Non ho ancora una data precisa" (F.noData). Sotto PREAVVISO giorni si avvisa senza bloccare;
+// si fermano solo la data mancante e quella già passata. L'orario è facoltativo.
 const PREAVVISO=3;
-const primaData=()=>{const d=new Date();d.setDate(d.getDate()+PREAVVISO);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const dataOk=()=>!F.data||F.data>=primaData();
-const errData=()=>{const ok=dataOk();$('eData').hidden=ok;$('hData').hidden=!ok;$('data').setAttribute('aria-invalid',!ok);$('eDal').textContent=primaData().split('-').reverse().join('/')};
+const traGiorni=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataOk=()=>!!F.noData||(!!F.data&&F.data>=traGiorni(0));
+const dataUrgente=()=>!F.noData&&dataOk()&&F.data<traGiorni(PREAVVISO);
+const errData=controlla=>{const ok=dataOk(),err=!ok&&(controlla||!!F.data),urg=dataUrgente();
+ $('eData').hidden=!err;$('eData').textContent=F.data?'Questa data è già passata: scegline un\'altra.':'Indica la data dell\'evento, anche indicativa.';
+ $('uData').hidden=!urg;$('hData').hidden=err||urg||!!F.noData;$('data').setAttribute('aria-invalid',err)};
 const persOk=()=>{if(nPers>0&&$('ePers')){$('ePers').hidden=true;$('np').closest('.stp').classList.remove('errato')}};
 const EV=["Compleanno / festa","Aperitivo / buffet","Pranzo o cena in famiglia","Cerimonia (comunione, battesimo, laurea…)","Evento aziendale","Altro"];
 // Intolleranze a scelta multipla: stesse voci e stessi campi della finestra "Partiamo dal tuo evento" del sito
@@ -502,8 +509,10 @@ function step2(){
  <label for="nome">Nome <span class="req">*</span></label><input class="f" id="nome" value="${esc(F.nome||'')}" autocomplete="given-name"><div class="err" id="eNome" hidden>Scrivi il tuo nome.</div>
  <label for="evento">Tipo di evento <span class="req">*</span></label><select class="f" id="evento"><option value="">Scegli…</option>${o('evento',EV)}</select><div class="err" id="eEv" hidden>Scegli il tipo di evento.</div>
  <label>Numero di persone <span class="req">*</span></label><div class="stp pers" style="width:max-content"><button type="button" data-pp="-1" aria-label="Meno persone">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="np" value="${nPers}" style="width:3ch" aria-label="Numero di persone"></label><button type="button" data-pp="1" aria-label="Più persone">+</button></div><div class="err" id="ePers" hidden>Indica quante persone saranno all'evento.</div>
- <div class="row"><div><label for="data">Data</label><input class="f" type="date" id="data" min="${primaData()}" value="${esc(F.data||'')}" aria-describedby="hData eData"></div><div><label for="ora">Ora</label><input class="f" type="time" id="ora" value="${esc(F.ora||'')}"></div></div>
- <div class="hint" id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo.</div><div class="err" id="eData" role="alert" hidden>Servono almeno ${PREAVVISO} giorni di preavviso: scegli una data dal <span id="eDal"></span> in poi. Per richieste più urgenti <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">contattaci su WhatsApp</a>.</div>
+ <div class="row"><div><label for="data">Data <span class="req">*</span></label><input class="f" type="date" id="data" min="${traGiorni(0)}" value="${esc(F.data||'')}"${F.noData?' disabled':''} aria-describedby="hData uData eData"></div><div><label for="ora">Orario (facoltativo)</label><input class="f" type="time" id="ora" value="${esc(F.ora||'')}" aria-describedby="hOra"></div></div>
+ <div class="err" id="eData" role="alert" hidden></div><div class="hint" id="uData" role="status" hidden>Siamo sotto i ${PREAVVISO} giorni di preavviso: <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">scrivici</a> e vediamo se riusciamo.</div>
+ <label class="spunta"><input type="checkbox" id="noData"${F.noData?' checked':''}><span>Non ho ancora una data precisa</span></label>
+ <div class="hint"><span id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo. </span><span id="hOra">Se non sai ancora l'orario, lo decidiamo insieme.</span></div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
  <details class="intol" id="dInt"${F.al.length||F.altro.length?' open':''}><summary><span id="lInt">Qualcuno ha intolleranze o allergie?</span><span class="quante" id="nInt"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="dentro"><div class="hint" id="hInt">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
@@ -515,19 +524,19 @@ function step2(){
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
  const fm=$('fm');intDis();
- fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
+ fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);F.noData=$('noData').checked;$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
   F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length;intConta()});
- $('data').addEventListener('change',errData);$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
+ $('data').addEventListener('change',()=>errData());$('noData').addEventListener('change',()=>{const on=$('noData').checked;F.noData=on;if(on){F.data='';$('data').value=''}$('data').disabled=on;save();errData()});errData();$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
  fm.addEventListener('submit',e=>{e.preventDefault();intMax();
   const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eData:dataOk(),eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
-  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);errData();$('np').closest('.stp').classList.toggle('errato',!ok.ePers);
+  Object.entries(ok).forEach(([k,v])=>$(k).hidden=v);errData(true);$('np').closest('.stp').classList.toggle('errato',!ok.ePers);
   if(Object.values(ok).every(Boolean))step3();else $({eNome:'nome',eEv:'evento',ePers:'np',eData:'data',eModo:'modo',eInd:'ind'}[Object.keys(ok).find(k=>!ok[k])]).focus()});
 }
 function msg(){
  const ms=menuSel(),m=ms.length;let t='Ciao GustoLab Catering! Vi scrivo per una richiesta di preventivo.\n\n';
  t+='Nome: '+F.nome+'\nPersone: '+nPers+'\nEvento: '+F.evento+'\n';
  if(m){t+=(m>1?'Menu selezionati:':'Menu selezionato:')+'\n';ms.forEach(x=>t+='• '+x.lungo+': '+fmtM(x,mq[x.id])+(x.tipo==='persona'&&mq[x.id]===MINP&&nPers<MINP?' (il minimo, saremo in '+nPers+')':'')+' = '+eur(mTot(x))+' ('+eur(x.prezzo)+(x.tipo==='persona'?' a persona':' a pacchetto')+')\n')}
- if(F.data)t+='Data: '+F.data.split('-').reverse().join('/')+(F.ora?' alle '+F.ora:'')+'\n';
+ t+='Data: '+(F.data?F.data.split('-').reverse().join('/'):'da definire')+(F.ora?' alle '+F.ora:'')+(dataUrgente()?' (meno di '+PREAVVISO+' giorni di preavviso)':'')+'\n';
  t+=F.modo==='ritiro'?'Ritiro in sede\n':F.modo==='definire'?'Ritiro o consegna: ancora da definire\n':'Consegna a domicilio: '+F.ind+'\n';
  const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)+(i.ord===undefined&&(i.n.startsWith('Bottoncini gourmet ')||/^tramezzini/i.test(i.n))?'  Pane: fate voi\n':'')})}
  t+='\nTotale indicativo: '+eur(tot())+' (IVA incl.)';

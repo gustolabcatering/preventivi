@@ -2,7 +2,7 @@
 """Verifica la pagina con Playwright (desktop 1440x900 e mobile 390x844).
 Prima avvia un server dalla radice del repository:  python3 -m http.server 8765
 Poi:  python3 sorgente/verifica.py   -> nessun errore JS, nessuna foto rotta, filtro vegetariano e invio funzionanti."""
-import asyncio, sys
+import asyncio, datetime, sys
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/anteprima/index.html'
 async def main():
@@ -29,7 +29,27 @@ async def main():
             await pg.click('#fm .cta'); await pg.wait_for_timeout(200)
             assert await pg.is_visible('#ePers'), 'manca l\'errore sulle persone'
             for _ in range(3): await pg.click('[data-pp="1"]')
+            # data obbligatoria: vuota e passata fermano, sotto i 3 giorni avvisa soltanto, "Non ho ancora una data precisa" la sostituisce
+            g = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
+            await pg.click('#fm .cta'); await pg.wait_for_timeout(200)
+            assert await pg.is_visible('#eData'), 'manca l\'errore sulla data'
+            if len(sys.argv) > 2: await pg.locator('#eData').scroll_into_view_if_needed(); await pg.screenshot(path=f'{sys.argv[2]}-{nm}-errore.png')
+            await pg.fill('#data', g(-1)); await pg.click('#fm .cta')
+            assert await pg.is_visible('#eData'), 'accetta una data passata'
+            await pg.fill('#data', g(1)); await pg.dispatch_event('#data', 'change')
+            assert await pg.is_visible('#uData') and not await pg.is_visible('#eData'), 'manca l\'avviso sul preavviso'
+            if len(sys.argv) > 2: await pg.screenshot(path=f'{sys.argv[2]}-{nm}-urgente.png')
+            await pg.click('#fm .cta'); await pg.wait_for_timeout(200)
+            assert 'meno di 3 giorni di preavviso' in await pg.text_content('#riep')
+            await pg.click('#b2'); await pg.fill('#data', g(10)); await pg.click('#fm .cta')
+            t = await pg.text_content('#riep')
+            assert '/'.join(reversed(g(10).split('-'))) + '\n' in t and 'preavviso' not in t
+            await pg.click('#b2'); await pg.check('#noData')
+            assert await pg.is_disabled('#data') and not await pg.is_visible('#uData')
+            if len(sys.argv) > 2: await pg.screenshot(path=f'{sys.argv[2]}-{nm}-spunta.png')
             await pg.click('#fm .cta'); await pg.wait_for_timeout(300)
+            assert 'Data: da definire' in await pg.text_content('#riep')
+            await pg.click('#b2'); assert await pg.is_checked('#noData'); await pg.click('#fm .cta')
             riep = await pg.text_content('#riep') or ''
             print(f'{nm}: schede={card} vegetariane={veg} foto_rotte={rotte} errori={errs} riepilogo_ok={"Totale" in riep}')
             ok = ok and not errs and not rotte and 'Totale' in riep
