@@ -309,6 +309,8 @@ SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i
 // id = 1000 + posizione del gusto × 10 + posizione del pane: uguale a CARRELLO.pani in src/lib/site.js del sito.
 {const basi=D.gourmet.gusti.map(([g])=>P.find(x=>x.n==='Bottoncini gourmet '+g));
  basi.forEach((b,a)=>(D.gourmet.pani||[]).forEach(([k,,d],c)=>{const id=1000+a*10+c;P[id]={...b,id,n:b.n+', pane '+d,ord:b.id+(c+1)/10}}))}
+// Tramezzini e Tramezzini mignon con il pane scelto: id = 2000 + formato × 10 + pane (come nel sito)
+['Tramezzini','Tramezzini mignon'].forEach((n,a)=>{const b=P.find(x=>x&&x.n===n);if(b)(D.tramezzini.pani||[]).forEach(([k,,d],c)=>{const id=2000+a*10+c;P[id]={...b,id,n:n+', pane '+d,ord:b.id+(c+1)/10}})});
 const MENU=[];D.menu.forEach(g=>g.menu.forEach(m=>MENU.push({...m,gruppo:g.gruppo,lungo:m.lungo||(g.menu.length>1?g.gruppo+' '+m.nome:g.gruppo)})));
 
 // ---- stato (salvato nel browser) ----
@@ -521,7 +523,7 @@ function msg(){
  if(m){t+=(m>1?'Menu selezionati:':'Menu selezionato:')+'\n';ms.forEach(x=>t+='• '+x.lungo+': '+fmtM(x,mq[x.id])+(x.tipo==='persona'&&mq[x.id]===MINP&&nPers<MINP?' (il minimo, saremo in '+nPers+')':'')+' = '+eur(mTot(x))+' ('+eur(x.prezzo)+(x.tipo==='persona'?' a persona':' a pacchetto')+')\n')}
  if(F.data)t+='Data: '+F.data.split('-').reverse().join('/')+(F.ora?' alle '+F.ora:'')+'\n';
  t+=F.modo==='ritiro'?'Ritiro in sede\n':F.modo==='definire'?'Ritiro o consegna: ancora da definire\n':'Consegna a domicilio: '+F.ind+'\n';
- const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)+(i.ord===undefined&&i.n.startsWith('Bottoncini gourmet ')?'  Pane: fate voi\n':'')})}
+ const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)+(i.ord===undefined&&(i.n.startsWith('Bottoncini gourmet ')||/^tramezzini/i.test(i.n))?'  Pane: fate voi\n':'')})}
  t+='\nTotale indicativo: '+eur(tot())+' (IVA incl.)';
  if(F.int?.trim())t+='\nMenu a parte da definire per intolleranze o allergie: '+F.int.trim();if(F.soloVeg)t+='\nSolo piatti vegetariani';if(F.note?.trim())t+='\nNote: '+F.note.trim();return t}
 function step3(){const t=msg();
