@@ -472,6 +472,9 @@ $('det').addEventListener('close',()=>{cartOpen=false});
 // Data obbligatoria, oppure "Non ho ancora una data precisa" (F.noData). Sotto PREAVVISO giorni si avvisa senza bloccare;
 // si fermano solo la data mancante e quella già passata. L'orario è facoltativo.
 const PREAVVISO=3;
+// Consegna a domicilio da 50 € (Simone, 31/12/2026): sotto si avvisa senza bloccare; il ritiro non ha minimo.
+const MINC=50;
+const consegnaMin=()=>{const m=Math.round((MINC-tot())*100)/100,on=F.modo==='consegna'&&m>0;$('uCons').textContent=on?`Per la consegna a domicilio l'ordine parte da ${MINC} €. Ti mancano ${eur(m)}, oppure puoi ritirare da noi.`:'';$('uCons').hidden=!on};
 const traGiorni=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dataOk=()=>!!F.noData||(!!F.data&&F.data>=traGiorni(0));
 const dataUrgente=()=>!F.noData&&dataOk()&&F.data<traGiorni(PREAVVISO);
@@ -515,7 +518,7 @@ function step2(){
  <div class="err" id="eData" role="alert" hidden></div><div class="hint" id="uData" role="status" hidden>Siamo sotto i ${PREAVVISO} giorni di preavviso: <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">scrivici</a> e vediamo se riusciamo.</div>
  <label class="spunta"><input type="checkbox" id="noData"${F.noData?' checked':''}><span>Non ho ancora una data precisa</span></label>
  <div class="hint"><span id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo. </span><span id="hOra">Se non sai ancora l'orario, lo decidiamo insieme.</span></div>
- <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div>
+ <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div><div class="no-cel" id="uCons" role="status" style="margin-top:10px" hidden></div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
  <div class="intol"><div class="tit-int" id="lInt">A chi è intollerante pensiamo noi</div><div class="hint" id="hInt">Scegli pure quello che ti piace e segnalaci intolleranze o allergie: ti proporremo un’alternativa.</div>
  <div class="scelte" id="intC" role="group" aria-labelledby="lInt" aria-describedby="hInt"></div>
@@ -525,8 +528,8 @@ function step2(){
  <label for="note">Note o richieste particolari</label><textarea class="f" id="note">${esc(F.note||'')}</textarea>
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
- const fm=$('fm');intDis();
- fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);F.noData=$('noData').checked;$('bInd').hidden=F.modo!=='consegna';nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
+ const fm=$('fm');intDis();consegnaMin();
+ fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);F.noData=$('noData').checked;$('bInd').hidden=F.modo!=='consegna';consegnaMin();nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
   F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length});
  $('data').addEventListener('change',()=>errData());$('noData').addEventListener('change',()=>{const on=$('noData').checked;F.noData=on;if(on){F.data='';$('data').value=''}$('data').disabled=on;save();errData()});errData();$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
  fm.addEventListener('submit',e=>{e.preventDefault();intMax();
