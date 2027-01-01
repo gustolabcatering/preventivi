@@ -267,6 +267,13 @@ input.f:disabled{opacity:.5}
 .stp.pers.errato{border-color:#b3261e}
 .stp.pers.errato input{color:#b3261e}
 .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
+/* barra sempre visibile: iPhone e Android nascondono la loro finché non si scorre, e il testo sembrava tagliato */
+.riep-box{position:relative}.riep-box.lungo .riep{padding-right:26px}
+.riep-box::after{content:"";position:absolute;left:1px;right:20px;bottom:1px;height:44px;border-radius:0 0 0 12px;background:linear-gradient(to bottom,transparent,var(--bg));opacity:0;transition:opacity .2s;pointer-events:none}
+.riep-box.lungo:not(.fine)::after{opacity:1}
+.riep-barra{display:none;position:absolute;top:10px;bottom:10px;right:8px;width:6px;border-radius:3px;background:var(--linea);pointer-events:none}.riep-barra i{position:absolute;left:0;top:0;width:100%;border-radius:3px;background:var(--terra)}
+.riep-box.lungo .riep{scrollbar-width:none}.riep-box.lungo .riep::-webkit-scrollbar{display:none}.riep-box.lungo .riep-barra{display:block}
+@media (pointer:fine){.riep-barra{pointer-events:auto;cursor:pointer}.riep-barra::before{content:"";position:absolute;inset:0 -7px}}
 .send{display:grid;gap:10px;margin-top:16px}
 .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
 .send a.wa{background:var(--terra);color:#fff}
@@ -559,10 +566,18 @@ function msg(){
  if(F.int?.trim())t+='\nMenu ad hoc da preparare per intolleranze o allergie: '+F.int.trim();if(F.soloVeg)t+='\nSolo piatti vegetariani';if(F.note?.trim())t+='\nNote: '+F.note.trim();return t}
 function step3(){const t=msg();
  $('chkC').innerHTML=`<div class="steps"><span>1 · Prodotti</span>›<span>2 · I tuoi dati</span>›<span class="on">3 · Invio</span></div><h2 style="font-size:32px">Riepilogo</h2><p style="color:var(--muted);margin:4px 0 12px">Controlla il riepilogo e invialo a GustoLab Catering: ti rispondiamo noi per confermare.</p>
- <div class="riep" id="riep"></div>
+ <div class="riep-box" id="riepB"><div class="riep" id="riep" tabindex="0" role="region" aria-label="Testo della richiesta"></div><div class="riep-barra" aria-hidden="true"><i></i></div></div>
  <div class="send"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${TEL}?text=${encodeURIComponent(t)}">Invia la richiesta su WhatsApp</a><a class="em" href="mailto:${EMAIL}?subject=${encodeURIComponent('Richiesta preventivo - '+F.nome)}&body=${encodeURIComponent(t)}">Invia la richiesta via email</a><a class="tel" href="tel:+${TEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.9 2.2z"/></svg>Chiamaci al 338 286 3573</a></div>
  <p class="disc" style="text-align:center">${EMAIL}</p><button class="back" id="b2">Modifica i tuoi dati</button>`;
- $('riep').textContent=t;$('b2').onclick=step2}
+ $('riep').textContent=t;barraRiep();$('b2').onclick=step2}
+// barra del riepilogo: lunghezza e posizione seguono il testo; con il mouse si può anche trascinare
+function barraRiep(){const r=$('riep'),b=$('riepB'),g=b.querySelector('.riep-barra'),i=g.firstElementChild;
+ const agg=()=>{const max=r.scrollHeight-r.clientHeight;b.classList.toggle('lungo',max>4);if(max<=4)return;
+  const h=g.clientHeight,l=Math.max(28,h*r.clientHeight/r.scrollHeight),q=Math.min(1,Math.max(0,r.scrollTop/max));
+  i.style.height=l+'px';i.style.transform=`translateY(${(h-l)*q}px)`;b.classList.toggle('fine',r.scrollTop>=max-4)};
+ const vai=e=>{const q=g.getBoundingClientRect(),l=i.offsetHeight;r.scrollTop=(e.clientY-q.top-l/2)/(q.height-l)*(r.scrollHeight-r.clientHeight)};
+ g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId);vai(e);g.onpointermove=vai};g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null};
+ r.addEventListener('scroll',agg,{passive:true});new ResizeObserver(agg).observe(r);agg()}
 
 // ---- eventi ----
 let azzOk=false;
