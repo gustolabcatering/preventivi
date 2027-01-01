@@ -172,6 +172,7 @@ aside.cart{position:sticky;top:16px;background:var(--card);border:1px solid var(
 .iva{color:var(--muted);font-size:13px;margin:0 0 12px}
 .cta{width:100%;height:50px;border-radius:25px;border:0;background:var(--terra);color:#fff;font-weight:600;font-size:16px}
 .cta:disabled{opacity:.45;cursor:default}
+.formina{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px 12px 10px;border:1px solid var(--linea);border-radius:4px;background:var(--bg);cursor:pointer}.formina.on{border-color:var(--terra)}.formina img{flex:none;display:block}.formina span{flex:1;min-width:0;font-size:15px;line-height:1.4}.formina b{display:block;font:600 22px/1.15 'Cormorant Garamond',serif}.formina strong{display:block;font-size:16px;font-weight:600;color:var(--terra-d)}.formina input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--terra);cursor:pointer}
 .int-riep{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;line-height:1.4}.int-riep p{margin:0}.int-riep b{font-weight:600}.int-riep span{display:block;font-size:14px;color:var(--muted)}.int-riep button{flex:none;padding:0;border:0;background:none;color:var(--terra-d);font:500 15px/1.5 Jost,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .vuotoc{color:var(--muted);font-size:15px;padding:12px 0}
 .azz{margin-top:10px;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:14px}
@@ -398,7 +399,18 @@ let spyT=0;addEventListener('scroll',()=>{if(!spyT)spyT=setTimeout(()=>{spyT=0;s
 // ---- totali, carrello ----
 const mTot=m=>m.prezzo*(mq[m.id]||0);const menuTot=()=>MENU.reduce((a,m)=>a+mTot(m),0);
 const righe=()=>P.filter(i=>qty[i.id]>0).sort((a,b)=>(a.ord??a.id)-(b.ord??b.id));
-const tot=()=>menuTot()+righe().reduce((a,i)=>a+i.p*qty[i.id],0);
+const totP=()=>menuTot()+righe().reduce((a,i)=>a+i.p*qty[i.id],0);
+// Formina del mese (campagna 2027): i dati li passa il sito con window.GL_FORMINE (src/data/formine.js); senza dati la casella non c'è.
+// Si può aggiungere solo se c'è almeno un prodotto o un menu. Le scelte stanno in F.formine, così "Azzera preventivo" toglie anche loro.
+const FORM=window.GL_FORMINE||[];
+const formSel=()=>menuSel().length+righe().length?FORM.filter(f=>(F.formine||[]).includes(f.id)):[];
+const tot=()=>totP()+formSel().reduce((a,f)=>a+f.prezzo,0);
+const formTit=on=>on?'Formina aggiunta':'Aggiungi la formina';
+const formHTML=()=>FORM.map(f=>{const on=(F.formine||[]).includes(f.id);return `<label class="formina${on?' on':''}" data-fl="${f.id}"><img src="${f.img}" alt="" width="58" height="69"><span><b>${formTit(on)}</b>${esc(f.nome)}, n. ${f.n} di 12<strong class="num">+ ${eur(f.prezzo)}</strong></span><input type="checkbox" data-fo="${f.id}"${on?' checked':''}></label>`}).join('');
+// si aggiornano solo i testi, senza ridisegnare: la casella resta selezionata anche da tastiera
+function formina(el){const id=el.dataset.fo,on=el.checked;F.formine=(F.formine||[]).filter(x=>x!==id&&FORM.some(f=>f.id===x)).concat(on?[id]:[]);
+  document.querySelectorAll(`[data-fl="${id}"]`).forEach(l=>{l.classList.toggle('on',on);l.querySelector('b').textContent=formTit(on);l.querySelector('input').checked=on});
+  document.querySelectorAll('[data-tot]').forEach(x=>x.textContent=eur(tot()));conti()}
 function cartHTML(){
   const ms=menuSel(),r=righe(),m=ms.length;
   let h=`<h2>Il tuo preventivo</h2><div class="lines">`;
@@ -408,7 +420,7 @@ function cartHTML(){
   r.forEach(i=>{if(i.sez!==cur){cur=i.sez}h+=`<div class="ln"><div><div class="t">${esc(i.n)}</div><div class="s num">${eur(i.p)} / ${unit(i.u)}</div></div><div class="num" style="text-align:right" data-lt="p${i.id}">${eur(i.p*qty[i.id])}</div>${gustiHTML('p'+i.id)}<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center"><div class="stp"><button data-a="-" data-i="${i.id}" aria-label="Togli">−</button>${qin('p'+i.id,qty[i.id],uniQ(i),i.u==='kg')}<button data-a="+" data-i="${i.id}" aria-label="Aggiungi">+</button></div><button class="rm" data-rm="${i.id}">Rimuovi</button></div></div>`});
   if(r.some(i=>i.n.startsWith('Bottoncini gourmet ')))h+=`<p class="iva" style="margin-top:10px"><b>Bottoncini gourmet:</b> ${esc(D.gourmet.notaPezzi)}</p>`;
   if(F.int?.trim()&&(m||r.length))h+=`<div class="int-riep"><p><b>Intolleranze e allergeni:</b> ${esc(F.int.trim())}<span>Sarà nostra cura proporti un’alternativa.</span></p><button type="button" data-intolleranze>Modifica</button></div>`;
-  h+=`</div><div class="tot"><span>Totale indicativo</span><b class="num" data-tot>${eur(tot())}</b></div><p class="iva">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p><button class="cta" data-go ${tot()>0?'':'disabled'}>Avanti: i tuoi dati</button>${m||r.length?'<button class="azz" id="azz">Azzera preventivo</button>':''}`;
+  h+=`</div>${m||r.length?formHTML():''}<div class="tot"><span>Totale indicativo</span><b class="num" data-tot>${eur(tot())}</b></div><p class="iva">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p><button class="cta" data-go ${tot()>0?'':'disabled'}>Avanti: i tuoi dati</button>${m||r.length?'<button class="azz" id="azz">Azzera preventivo</button>':''}`;
   return h;
 }
 // dal sito: "Modifica" apre la domanda sulle intolleranze (Evento.astro), che salva e avvisa con gl-evento
@@ -474,7 +486,7 @@ $('det').addEventListener('close',()=>{cartOpen=false});
 const PREAVVISO=3;
 // Consegna a domicilio da 50 € (Simone, 31/12/2026): sotto si avvisa senza bloccare; il ritiro non ha minimo.
 const MINC=50;
-const consegnaMin=()=>{const m=Math.round((MINC-tot())*100)/100,on=F.modo==='consegna'&&m>0;$('uCons').textContent=on?`Per la consegna a domicilio l'ordine parte da ${MINC} €. Ti mancano ${eur(m)}, oppure puoi ritirare da noi.`:'';$('uCons').hidden=!on};
+const consegnaMin=()=>{const m=Math.round((MINC-totP())*100)/100,on=F.modo==='consegna'&&m>0;$('uCons').textContent=on?`Per la consegna a domicilio l'ordine parte da ${MINC} €. Ti mancano ${eur(m)}, oppure puoi ritirare da noi.`:'';$('uCons').hidden=!on};
 const traGiorni=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dataOk=()=>!!F.noData||(!!F.data&&F.data>=traGiorni(0));
 const dataUrgente=()=>!F.noData&&dataOk()&&F.data<traGiorni(PREAVVISO);
@@ -544,6 +556,7 @@ function msg(){
  t+='Data: '+(F.data?F.data.split('-').reverse().join('/'):'da definire')+(F.ora?' alle '+F.ora:'')+'\n';
  t+=F.modo==='ritiro'?'Ritiro in sede\n':F.modo==='definire'?'Ritiro o consegna: ancora da definire\n':'Consegna a domicilio: '+F.ind+'\n';
  const r=righe();if(r.length){t+='\n'+(m?'Aggiunte dal listino':'Prodotti')+':\n';let cur='';r.forEach(i=>{if(i.sez!==cur){cur=i.sez;t+='\n'+cur.toUpperCase()+'\n'}t+=`• ${i.n}: ${fmtQ(i,qty[i.id])} = ${eur(i.p*qty[i.id])}\n`+gustiMsg('p'+i.id)+(i.ord===undefined&&(i.n.startsWith('Bottoncini gourmet ')||/^tramezzini/i.test(i.n))?'  Pane: fate voi\n':'')})}
+ const fs=formSel();if(fs.length)t+='\nFORMINE DA COLLEZIONE\n'+fs.map(f=>`• Formina di ${f.mese} (${f.nome}, n. ${f.n} di 12): 1 pz = ${eur(f.prezzo)}\n`).join('');
  t+='\nTotale indicativo: '+eur(tot())+' (IVA incl.)';
  if(F.int?.trim())t+='\nMenu ad hoc da preparare per intolleranze o allergie: '+F.int.trim();if(F.soloVeg)t+='\nSolo piatti vegetariani';if(F.note?.trim())t+='\nNote: '+F.note.trim();return t}
 function step3(){const t=msg();
@@ -578,7 +591,7 @@ document.addEventListener('click',e=>{
 });
 $('gsd').addEventListener('click',e=>{if(e.target===$('gsd'))$('gsd').close()}); // tocco fuori dal riquadro
 document.addEventListener('input',e=>{if(e.target.dataset?.q)scritta(e.target,false)});
-document.addEventListener('change',e=>{if(e.target.dataset?.q)scritta(e.target,true);if(e.target.dataset?.gs)gusto(e.target)});
+document.addEventListener('change',e=>{if(e.target.dataset?.q)scritta(e.target,true);if(e.target.dataset?.gs)gusto(e.target);if(e.target.dataset?.fo)formina(e.target)});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.q||e.target.id==='np'||e.target.id==='ni')e.target.select()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.q)e.target.blur()});
 const fabT=v=>{$('fabm').hidden=!v;$('fab').setAttribute('aria-expanded',v)};
