@@ -246,11 +246,16 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 input.f,select.f,textarea.f{width:100%;height:46px;border:1px solid var(--linea);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}
 textarea.f{height:80px;padding:10px 12px}
 #fm .lab{font-size:14px;font-weight:500;margin:12px 0 4px}
-/* intolleranze: sempre in vista, come nella domanda di Gustino sul sito */
-.intol{margin-top:16px}.intol .hint{margin-top:0}.intol>.lab{margin-top:0}
+/* intolleranze: accordion chiuso all'inizio, che da chiuso dice cosa è stato segnalato (Simone, 1/1/2027). La riga sulla celiachia resta sempre in vista */
+.intol{margin-top:18px;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--card)}.intol.si{border-color:var(--terra)}.intol .hint{margin-top:0}
+.int-apri{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:11px 14px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:400 16px/1.35 Jost,sans-serif}
+.int-apri>span{flex:1;min-width:0}.int-apri b{display:block;font-weight:500}.int-apri small{display:block;margin-top:1px;font-size:15px;color:var(--muted);overflow-wrap:anywhere}.intol.si .int-apri small{color:var(--terra-d);font-weight:500}
+.int-apri svg{flex:none;color:var(--terra-d);transition:transform .2s}.int-apri[aria-expanded=true] svg{transform:rotate(180deg)}.int-apri:focus-visible{outline:2px solid var(--terra);outline-offset:-3px;border-radius:12px}
+.int-corpo{padding:0 14px 16px}.int-corpo[hidden]{display:none}.int-cel{margin:0;padding:9px 14px;background:var(--tl);color:var(--ink);font-size:15px;font-weight:500;line-height:1.35}
+@media (prefers-reduced-motion:reduce){.int-apri svg{transition:none}}
 .no-cel{margin-top:18px;padding:12px 14px;border:1.5px solid var(--terra);border-radius:10px;background:var(--tl);color:var(--ink);font-size:16px;font-weight:500;line-height:1.4}
 .no-cel p{margin:0}
-#chk .tit-int{font:600 26px/1.1 'Cormorant Garamond',serif;color:var(--terra-d)}#chk .intol .hint{margin-top:4px;font-size:16px;line-height:1.4}
+#chk .intol .hint{margin-top:0;font-size:15px;line-height:1.4}
 .scelte{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .scelte .chip{min-height:44px;padding:8px 16px;border:1px solid var(--linea);border-radius:22px;background:var(--card);color:var(--ink);font:400 16px Jost,sans-serif;cursor:pointer}
 .scelte .chip[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff}
@@ -515,12 +520,14 @@ function intInizio(){
  if(F.int?.trim()&&F.int!==intTesto()){F.al=[];F.altro=[F.int.trim()];F.alN=0}
  altroOn=F.altro.length>0;intSalva()}
 function intSalva(){if(!F.al.length&&!F.altro.length)F.alN=0;F.int=intTesto();save()}
-const intMax=()=>{F.alN=Math.min(F.alN||0,nPers||999);if($('ni'))$('ni').value=F.alN;intSalva()};
+const intMax=()=>{F.alN=Math.min(F.alN||0,nPers||999);if($('ni'))$('ni').value=F.alN;intSalva();if($('intS'))intSom()};
 function intDis(){
  const c=(k,t,on)=>`<button type="button" class="chip" data-al="${esc(k)}" aria-pressed="${on}">${esc(t)}</button>`;
  if(!$('intC').children.length)$('intC').innerHTML=[...INT,...F.al.filter(a=>!INT.includes(a))].map(a=>c(a,intCap(a),false)).join('')+c('+','Altro',false).replace('data-al','aria-controls="bAltro" data-al');
  $('intC').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al==='+'?altroOn:F.al.includes(b.dataset.al)));
- $('bAltro').hidden=!altroOn;$('bQuanti').hidden=!F.al.length&&!F.altro.length;$('ni').value=F.alN}
+ $('bAltro').hidden=!altroOn;$('bQuanti').hidden=!F.al.length&&!F.altro.length;$('ni').value=F.alN;intSom()}
+// riga sotto il titolo dell'accordion: invito, oppure quello che è stato segnalato
+function intSom(){const t=intTesto();$('intB').classList.toggle('si',!!t);$('intS').textContent=t?t[0].toUpperCase()+t.slice(1):'Ce ne sono? Segnalacele qui.'}
 function intTocca(a){
  if(a==='+'){altroOn=!altroOn;if(!altroOn){F.altro=[];$('altro').value=''}}
  else F.al=F.al.includes(a)?F.al.filter(x=>x!==a):[...F.al,a];
@@ -539,17 +546,18 @@ function step2(){
  <div class="hint"><span id="hData">Ordina con almeno ${PREAVVISO} giorni di anticipo. </span><span id="hOra">Se non sai ancora l'orario, lo decidiamo insieme.</span></div>
  <label for="modo">Ritiro o consegna <span class="req">*</span></label><select class="f" id="modo"><option value="">Scegli…</option>${[['ritiro','Ritiro in sede'],['consegna','Consegna a domicilio'],['definire','Ancora da definire']].map(([v,t])=>`<option value="${v}"${F.modo===v?' selected':''}>${t}</option>`).join('')}</select><div class="err" id="eModo" hidden>Scegli se preferisci il ritiro o la consegna.</div><div class="no-cel" id="uCons" role="status" style="margin-top:10px" hidden></div>
  <div id="bInd" ${F.modo==='consegna'?'':'hidden'}><label for="ind">Indirizzo di consegna <span class="req">*</span></label><input class="f" id="ind" value="${esc(F.ind||'')}" autocomplete="street-address"><div class="err" id="eInd" hidden>Scrivi l'indirizzo.</div></div>
- <div class="intol"><div class="tit-int" id="lInt">A chi è intollerante pensiamo noi</div><div class="hint" id="hInt">Scegli pure quello che ti piace e segnalaci intolleranze o allergie: ti proporremo un’alternativa.</div>
+ <div class="intol" id="intB"><button type="button" class="int-apri" id="intA" aria-expanded="false" aria-controls="intP"><span><b id="lInt">Intolleranze o allergie</b><small id="intS"></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="int-corpo" id="intP" hidden><div class="hint" id="hInt">Scegli pure quello che ti piace e segnalaci intolleranze o allergie: ti proporremo un’alternativa.</div>
  <div class="scelte" id="intC" role="group" aria-labelledby="lInt" aria-describedby="hInt"></div>
  <div id="bAltro" hidden><label for="altro">Scrivi qui le altre intolleranze o allergie</label><input class="f" id="altro" value="${esc((F.altro||[]).join(', '))}" placeholder="Es. noci, arachidi" autocomplete="off"></div>
- <div class="no-cel" role="note"><p>Le nostre preparazioni non sono adatte in caso di celiachia.</p></div>
  <div id="bQuanti" hidden><div class="lab" id="lQuanti">Quante persone hanno intolleranze?</div><div class="stp pers" role="group" aria-labelledby="lQuanti" style="width:max-content"><button type="button" data-pi="-1" aria-label="Meno persone con intolleranze">−</button><label class="mqi" style="margin:0"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="ni" value="${+F.alN||0}" style="width:3ch" aria-labelledby="lQuanti"></label><button type="button" data-pi="1" aria-label="Più persone con intolleranze">+</button></div></div></div>
+ <p class="int-cel" role="note">Le nostre preparazioni non sono adatte in caso di celiachia.</p></div>
  <label for="note">Note o richieste particolari</label><textarea class="f" id="note">${esc(F.note||'')}</textarea>
  <button class="cta" style="margin-top:18px">Avanti: riepilogo</button></form><button class="back" data-close>Torna ai prodotti</button>`;
  if(!$('chk').open)$('chk').showModal();
- const fm=$('fm');intDis();consegnaMin();
+ const fm=$('fm');intDis();$('intA').onclick=()=>{const a=$('intP').hidden;$('intP').hidden=!a;$('intA').setAttribute('aria-expanded',a)};consegnaMin();
  fm.addEventListener('input',()=>{['nome','evento','data','ora','modo','ind','note'].forEach(k=>F[k]=$(k).value);F.noData=$('noData').checked;$('bInd').hidden=F.modo!=='consegna';consegnaMin();nPers=Math.min(999,parseInt($('np').value.replace(/\D/g,''),10)||0);persOk();
-  F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();$('bQuanti').hidden=!F.al.length&&!F.altro.length});
+  F.altro=altroOn?$('altro').value.split(',').map(x=>x.trim()).filter(Boolean):[];F.alN=parseInt($('ni').value.replace(/\D/g,''),10)||0;intSalva();intSom();$('bQuanti').hidden=!F.al.length&&!F.altro.length});
  $('data').addEventListener('change',()=>errData());$('noData').addEventListener('change',()=>{const on=$('noData').checked;F.noData=on;if(on){F.data='';$('data').value=''}$('data').disabled=on;save();errData()});errData();$('np').addEventListener('change',()=>{$('np').value=nPers;intMax()});$('ni').addEventListener('change',intMax);
  fm.addEventListener('submit',e=>{e.preventDefault();intMax();
   const ok={eNome:!!F.nome?.trim(),eEv:!!F.evento,ePers:nPers>0,eData:dataOk(),eModo:!!F.modo,eInd:F.modo!=='consegna'||!!F.ind?.trim()};
