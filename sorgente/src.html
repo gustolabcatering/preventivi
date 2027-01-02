@@ -325,6 +325,8 @@ SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;i.sez=s.t;i
  basi.forEach((b,a)=>(D.gourmet.pani||[]).forEach(([k,,d],c)=>{const id=1000+a*10+c;P[id]={...b,id,n:b.n+', pane '+d,ord:b.id+(c+1)/10}}))}
 // Tramezzini e mignon: ogni gusto con il suo pane è un prodotto a sé, come i gourmet. id = 2000 + formato × 100 + gusto × 10 + pane (come nel sito); gusto 9 = assortimento misto
 ['Tramezzini','Tramezzini mignon'].forEach((n,a)=>{const b=P.find(x=>x&&x.n===n);if(b)[...D.tramezzini.gusti.map((g,t)=>[t,n+' '+g.n[0].toLowerCase()+g.n.slice(1)]),[9,n+', assortimento misto']].forEach(([t,nome])=>(D.tramezzini.pani||[]).forEach(([k,,d],c)=>{const id=2000+a*100+t*10+c;P[id]={...b,id,n:nome+', pane '+d,ord:b.id+(t*10+c+1)/1000}}))});
+// Varianti di un prodotto (campo "var" in data.json, es. tiramisù al caffè o all'orzo): la prima è il prodotto stesso, le altre sono righe a sé con id fisso da 4000, come nel sito
+P.filter(x=>x&&x.var).forEach(b=>b.var.voci.forEach((v,c)=>{P[v.id]={...b,id:v.id,var:undefined,n:b.n+' '+v.n,desc:v.desc,ord:b.id+(c+1)/10}}));
 // Panettone gastronomico da comporre: un prodotto per ogni combinazione, fuori dalla numerazione degli altri (così i preventivi salvati non cambiano).
 // id = 3000 + gusto in alto × 100 + al centro × 10 + in basso: uguale a CARRELLO.pan in src/lib/site.js e a Carrello.astro del sito
 {const pg=D.panettone,b=SEZ.flatMap(s=>s.groups.flatMap(g=>g.items)).find(i=>i.comp),ord=b?b.id-.5:0;
